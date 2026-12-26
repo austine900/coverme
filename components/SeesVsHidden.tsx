@@ -20,7 +20,7 @@ const HIDDEN = [
 ];
 
 const SELECTIVE = [
-  "Organizer decrypts the exact aggregate",
+  "Organizer sees aggregate progress",
   "Donor holds a private receipt to share",
   "Verifier sees evidence, privately",
 ];
@@ -73,7 +73,7 @@ export function SeesVsHidden({ compact = false }: { compact?: boolean }) {
             ))}
           </ul>
           <p className="mt-4 text-sm text-ink-soft">
-            Selective decryption, not public exposure. Privacy with an audit trail.
+            Selective disclosure, not public exposure. Privacy with an audit trail.
           </p>
         </section>
       </Reveal>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HeartHandshake, ShieldCheck } from "lucide-react";
-import { IS_LIVE_CONTRACT } from "@/lib/abi";
+import { FLAP_LAUNCHER, IS_FLAP_LIVE } from "@/lib/flap";
 
 export function Footer() {
   return (
@@ -16,9 +16,9 @@ export function Footer() {
             </span>
           </p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/70">
-            Private giving. Public proof. Crowdfunding on BNB Chain where amounts
-            and identities stay encrypted with Zama FHE, and milestones stay
-            verifiable by everyone.
+            Private giving. Public proof. Private crowdfunding on BNB Chain via
+            Flap Pool Launch — anonymous participation, milestone escrow,
+            verifiable by everyone. Zama FHE is a supporting privacy layer.
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-2 text-sm">
@@ -41,9 +41,9 @@ export function Footer() {
             Honest status
           </p>
           <p className="mt-2 text-sm leading-relaxed text-cream/70">
-            {IS_LIVE_CONTRACT
-              ? "Connected to a CoverMe contract on BSC testnet. Testnet only — no real money."
-              : "Demo mode: campaigns are labelled examples, donations are local simulations, and no transaction is sent. BSC testnet + Zama FHE integration is wired in code and activates when a contract address is configured."}
+            {IS_FLAP_LIVE
+              ? `Live on BSC testnet: Flap demo Launcher ${FLAP_LAUNCHER.slice(0,6)}…${FLAP_LAUNCHER.slice(-4)}. Demo campaign stories, test tBNB only — no real money.`
+              : "Demo mode: campaigns are labelled examples and donations are local simulations."}
           </p>
         </div>
       </div>

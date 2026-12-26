@@ -16,9 +16,9 @@ import {
 import { useMemo, useState } from "react";
 import type { Campaign } from "@/lib/data";
 import { ngnEstimate } from "@/lib/format";
-import { BSC_TESTNET, CONTRACT_ADDRESS, IS_LIVE_CONTRACT, coverMeAbi } from "@/lib/abi";
-import { encryptDonationAmount } from "@/lib/zama";
-import { useWallet } from "@/lib/wallet";
+import { BSC_TESTNET } from "@/lib/abi";
+import { FLAP_LAUNCHER, IS_FLAP_LIVE, coverMeLauncherAbi } from "@/lib/flap";
+import { getProvider, useWallet } from "@/lib/wallet";
 import {
   applyDemoDonation,
   newReceiptId,
@@ -29,15 +29,16 @@ import {
 type Phase = "form" | "encrypting" | "sending" | "done" | "error";
 type Display = "anonymous" | "name" | "message";
 
-const PRESETS = [5, 10, 25, 50, 100];
+const PRESETS = IS_FLAP_LIVE ? [0.01, 0.05, 0.1, 0.25, 0.5] : [5, 10, 25, 50, 100];
 
 /**
  * Donate flow.
- * - Live mode (NEXT_PUBLIC_COVERME_ADDRESS set): encrypt amount with the Zama
- *   relayer SDK in-browser, then viem writeContract on BSC testnet.
- *   Any failure is shown honestly; there is no plaintext/fake fallback.
- * - Demo mode (default): clearly-labelled local simulation that updates the
- *   public % / donor count in this browser and issues a private receipt.
+ * - Live mode (Flap factory/launcher configured, defaults to live BSC
+ *   testnet addresses in lib/flap.ts): contribute tBNB to the Flap
+ *   CoverMeLauncher with a random commitment receipt — anonymous
+ *   participation, no amount in UI/events. Honest limit: tx value is
+ *   visible on the explorer. Zama FHE is a supporting layer, not this rail.
+ * - Demo mode (no Flap addresses): labelled local simulation.
  */
 export function DonatePanel({
   campaign,
@@ -48,7 +49,7 @@ export function DonatePanel({
 }) {
   const wallet = useWallet();
   const reduce = useReducedMotion();
-  const [amount, setAmount] = useState("25");
+  const [amount, setAmount] = useState(IS_FLAP_LIVE ? "0.05" : "25");
   const [display, setDisplay] = useState<Display>("anonymous");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
@@ -72,51 +73,28 @@ export function DonatePanel({
   async function donateLive(): Promise<Receipt> {
     const donor = wallet.address ?? (await wallet.connect());
     if (!donor) throw new Error(wallet.error ?? "Connect a wallet on BSC testnet first.");
-    if (!window.ethereum) throw new Error("No browser wallet found.");
-
-    setPhase("encrypting");
-    // cUSDT mock assumed 6 decimals — align with deployed token at integration.
-    const { parseUnits, createWalletClient, custom } = await import("viem");
-    const encrypted = await encryptDonationAmount({
-      contractAddress: CONTRACT_ADDRESS,
-      donorAddress: donor,
-      amountSmallestUnit: parseUnits(String(amountNum), 6),
-      rpcUrl: BSC_TESTNET.rpcUrl,
-    });
-
+    const provider = getProvider();
+    if (!provider) throw new Error("No browser wallet found. Open this page in your wallet browser.");
+    setPhase("encrypting"); // preparing commitment receipt
+    const { parseEther, createWalletClient, custom, keccak256, toHex } = await import("viem");
+    const secret = crypto.getRandomValues(new Uint8Array(32));
+    const commitment = keccak256(toHex(secret));
     setPhase("sending");
-    const client = createWalletClient({ transport: custom(window.ethereum) });
+    const client = createWalletClient({ transport: custom(provider as never) });
     const txHash = await client.writeContract({
-      address: CONTRACT_ADDRESS as `0x${string}`,
-      abi: coverMeAbi,
-      functionName: "donate",
-      args: [
-        BigInt(campaign.onchainId),
-        encrypted.handle,
-        encrypted.inputProof,
-      ],
+      address: FLAP_LAUNCHER as `0x${string}`,
+      abi: coverMeLauncherAbi,
+      functionName: "contribute",
+      args: [commitment],
+      value: parseEther(String(amountNum)),
       account: donor as `0x${string}`,
-      chain: {
-        id: BSC_TESTNET.id,
-        name: BSC_TESTNET.name,
-        nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-        rpcUrls: { default: { http: [BSC_TESTNET.rpcUrl] } },
-      },
+      chain: { id: BSC_TESTNET.id, name: BSC_TESTNET.name, nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 }, rpcUrls: { default: { http: [BSC_TESTNET.rpcUrl] } } },
     });
-
-    return {
-      id: newReceiptId(),
-      campaignId: campaign.id,
-      campaignTitle: campaign.title,
-      amountUsdt: amountNum,
-      display,
+    return { id: newReceiptId(), campaignId: campaign.id, campaignTitle: campaign.title,
+      amountUsdt: amountNum, unit: "tBNB", display,
       displayName: display !== "anonymous" ? name.trim() || undefined : undefined,
       message: display === "message" ? message.trim() || undefined : undefined,
-      refundIfMissed,
-      mode: "live",
-      txHash,
-      createdAt: new Date().toISOString(),
-    };
+      refundIfMissed, mode: "live", txHash, createdAt: new Date().toISOString() };
   }
 
   async function donateDemo(): Promise<Receipt> {
@@ -153,7 +131,7 @@ export function DonatePanel({
     }
     setError(null);
     try {
-      const r = IS_LIVE_CONTRACT ? await donateLive() : await donateDemo();
+      const r = IS_FLAP_LIVE ? await donateLive() : await donateDemo();
       saveReceipt(r);
       setReceipt(r);
       setPhase("done");
@@ -172,7 +150,7 @@ export function DonatePanel({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl font-semibold">Donate privately</h2>
-        {IS_LIVE_CONTRACT ? (
+        {IS_FLAP_LIVE ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-emerald-deep">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> BSC testnet
           </span>
@@ -183,9 +161,9 @@ export function DonatePanel({
         )}
       </div>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
-        {IS_LIVE_CONTRACT
-          ? "Your amount is encrypted in your browser with Zama FHE before it touches the chain."
-          : "No contract is configured yet, so this is a local simulation — no wallet, no transaction, no real money. It shows exactly what the real flow feels like."}
+        {IS_FLAP_LIVE
+          ? "Live on BSC testnet: contribute test tBNB to the Flap Launcher with anonymous participation — no amount in the UI or events. Tx value is visible on the explorer (honest limit)."
+          : "Local simulation — no wallet, no transaction, no real money."}
       </p>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -228,7 +206,7 @@ export function DonatePanel({
           <motion.form key="form" onSubmit={submit} className="mt-6 space-y-5" noValidate>
             <div>
               <label htmlFor={`amount-${campaign.id}`} className="text-sm font-semibold">
-                Amount (USDT)
+                Amount ({IS_FLAP_LIVE ? "tBNB" : "USDT"})
               </label>
               <div className="mt-2 flex items-center gap-3">
                 <div className="relative flex-1">
@@ -241,11 +219,11 @@ export function DonatePanel({
                     aria-describedby={`amount-note-${campaign.id}`}
                   />
                   <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-ink-soft">
-                    USDT
+                    {IS_FLAP_LIVE ? "tBNB" : "USDT"}
                   </span>
                 </div>
                 <span id={`amount-note-${campaign.id}`} className="text-sm text-ink-soft">
-                  {amountNum > 0 ? `${ngnEstimate(amountNum)} est.` : "—"}
+                  {amountNum > 0 && !IS_FLAP_LIVE ? `${ngnEstimate(amountNum)} est.` : "testnet only"}
                 </span>
               </div>
               <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Quick amounts">
@@ -342,8 +320,7 @@ export function DonatePanel({
                 <span className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-warm">
                   <Lock className="h-3.5 w-3.5" aria-hidden /> Hidden forever
                 </span>
-                Your amount{amountNum > 0 ? ` (${amountNum} USDT)` : ""} — encrypted
-                {IS_LIVE_CONTRACT ? " with Zama FHE" : " in the live flow with Zama FHE"}.
+                Your amount{amountNum > 0 ? ` (${amountNum} ${IS_FLAP_LIVE ? "tBNB" : "USDT"})` : ""} — never in the UI or events; anonymous participation via Flap.
               </p>
             </div>
 
@@ -353,7 +330,7 @@ export function DonatePanel({
                 {error}
               </p>
             )}
-            {wallet.error && IS_LIVE_CONTRACT && (
+            {wallet.error && IS_FLAP_LIVE && (
               <p role="alert" className="rounded-2xl bg-amber-soft/70 p-4 text-sm text-[#7a4a12]">
                 {wallet.error}
               </p>
@@ -368,17 +345,17 @@ export function DonatePanel({
                 <>
                   <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
                   {phase === "encrypting"
-                    ? IS_LIVE_CONTRACT
-                      ? "Encrypting amount with Zama FHE…"
-                      : "Encrypting amount (simulation)…"
-                    : IS_LIVE_CONTRACT
+                    ? IS_FLAP_LIVE
+                      ? "Preparing commitment receipt…"
+                      : "Preparing receipt (simulation)…"
+                    : IS_FLAP_LIVE
                       ? "Confirm in your wallet…"
                       : "Placing into milestone escrow (simulation)…"}
                 </>
               ) : (
                 <>
                   <Lock className="h-5 w-5" aria-hidden />
-                  {IS_LIVE_CONTRACT ? "Donate privately" : "Simulate private donation"}
+                  {IS_FLAP_LIVE ? "Contribute tBNB privately" : "Simulate private donation"}
                 </>
               )}
             </button>

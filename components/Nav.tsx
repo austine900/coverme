@@ -6,7 +6,7 @@ import { HeartHandshake, Menu, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { useWallet } from "@/lib/wallet";
 import { shortAddress } from "@/lib/format";
-import { IS_LIVE_CONTRACT } from "@/lib/abi";
+import { IS_FLAP_LIVE } from "@/lib/flap";
 
 const LINKS = [
   { href: "/campaigns", label: "Campaigns" },
@@ -16,7 +16,7 @@ const LINKS = [
 ];
 
 export function WalletButton() {
-  const { address, connecting, connect, disconnect, onBscTestnet } = useWallet();
+  const { address, connecting, connect, disconnect, onBscTestnet, error } = useWallet();
   if (address) {
     return (
       <button
@@ -33,6 +33,7 @@ export function WalletButton() {
     );
   }
   return (
+    <span className="relative inline-flex flex-col items-end">
     <button
       onClick={() => void connect()}
       disabled={connecting}
@@ -41,6 +42,13 @@ export function WalletButton() {
       <Wallet className="h-4 w-4" aria-hidden />
       {connecting ? "Connecting…" : "Connect wallet"}
     </button>
+    {error && (
+      <span role="alert" className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl bg-ink p-3 text-left text-xs leading-relaxed text-cream shadow-xl">
+        {error}{" "}
+        <a className="font-bold underline" href={`https://metamask.app.link/dapp/${typeof window!=="undefined"?window.location.host:"coverme-psi.vercel.app"}`}>Open in MetaMask</a>
+      </span>
+    )}
+    </span>
   );
 }
 
@@ -57,7 +65,7 @@ export function Nav() {
           <span className="font-display text-2xl font-semibold tracking-tight">
             Cover<span className="text-emerald">Me</span>
           </span>
-          {!IS_LIVE_CONTRACT && (
+          {!IS_FLAP_LIVE && (
             <span className="hidden rounded-full bg-amber-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#7a4a12] md:inline">
               Demo mode
             </span>

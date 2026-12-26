@@ -39,7 +39,7 @@ function useScramble(active: boolean, reduce: boolean | null) {
 }
 
 /**
- * Hero interactive card: drag the slider, watch the amount encrypt and the
+ * Hero interactive card: drag the slider, watch the amount hide and the
  * public percentage move — the product in five seconds. Pure simulation,
  * labelled as such; nothing is sent anywhere.
  */
@@ -90,7 +90,7 @@ export function HeroDonate() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: reduce ? 0 : 0.35 }}
                 className="cipher-text break-all font-mono text-lg font-bold sm:text-xl"
-                aria-label="Amount encrypted and hidden"
+                aria-label="Amount hidden"
               >
                 {cipher}
               </motion.p>
@@ -116,7 +116,7 @@ export function HeroDonate() {
             }`}
           >
             {hidden ? <Lock className="h-3.5 w-3.5" aria-hidden /> : <EyeOff className="h-3.5 w-3.5" aria-hidden />}
-            {hidden ? "Encrypted" : "Only you see this"}
+            {hidden ? "Hidden" : "Only you see this"}
           </span>
         </div>
 
@@ -147,12 +147,12 @@ export function HeroDonate() {
           aria-pressed={hidden}
         >
           <ShieldCheck className="h-5 w-5" aria-hidden />
-          {hidden ? "Show my amount again (only to me)" : "Encrypt my donation"}
+          {hidden ? "Show my amount again (only to me)" : "Hide my amount"}
         </button>
         <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
           {hidden
-            ? "That's what the chain stores: ciphertext. The % above still moved — computed on encrypted money with Zama FHE."
-            : "Simulation of the real flow: your amount is encrypted in your browser before anything is sent."}
+            ? "Anonymous participation via a Flap Launcher: no amount in the UI or events, only a commitment receipt. Honest limit: the BNB tx value is visible on the explorer."
+            : "Simulation: on CoverMe your amount never appears in the campaign UI or donor list — participation is anonymous via the Flap Launcher."}
         </p>
       </div>
 
