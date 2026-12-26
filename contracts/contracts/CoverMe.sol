@@ -5,71 +5,47 @@ import {FHE, ebool, euint64, externalEuint64} from "@fhevm/solidity/lib/FHE.sol"
 import {ZamaBscConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984Minimal} from "./interfaces/IERC7984Minimal.sol";
 
-/// @title CoverMe — private crowdfunding escrow (BNB Chain testnet, Zama FHEVM)
-/// @notice "Private giving. Public proof."
-/// @dev How privacy works here, honestly:
-///      - Donation amounts, the campaign total, per-donor contributions, released
-///        and refunded totals are euint64 ciphertext handles. The contract only
-///        ever adds/compares them under FHE; no plaintext amount is stored or emitted.
-///      - Custody is real: donations move ERC-7984 cUSDCMock into this contract via
-///        `confidentialTransferFrom` (donor first calls `setOperator(CoverMe, until)`
-///        on the token), milestone tranches move out via `confidentialTransfer`
-///        to the beneficiary, and refunds move back to donors. This is NOT
-///        accounting-only — but it is testnet mock money, not real funds.
-///      - The goal and milestone percentages (bps) are public by design, so a
-///        milestone tranche size (goal * bps / 10_000) is derivable by anyone.
-///        What stays hidden is how much was actually raised and who gave what.
-///      - Selective disclosure: the encrypted total is ACL-granted to the organizer
-///        and verifier only (they user-decrypt it off-chain via the Zama relayer).
-///        Each donor is granted their own contribution handle. Nobody else can decrypt.
-///      - Threshold checks (`FHE.ge(total, threshold)`) produce an ebool that is made
-///        publicly decryptable: anyone can verify "milestone threshold met: true/false"
-///        without learning the total. The contract itself cannot branch on an ebool,
-///        so release/failure remain verifier-gated actions; the public ebool snapshot
-///        makes a dishonest release/failure publicly auditable after the fact.
-///        (A future version can gate release on a KMS public-decryption proof via
-///        FHE.checkSignatures instead of verifier trust.)
-///      - Public on-chain, unavoidably: wallet addresses, timing, donor count,
-///        campaign metadata, milestone bps, and the fact that a donation happened.
+/// @title CoverMe — private crowdfunding escrow (BNB testnet, Zama FHEVM, supporting layer)
+/// @notice "Private giving. Public proof." Campaigns are live immediately:
+///         no approval, no verifier gate. Milestones are a public spending
+///         plan (display + threshold booleans only), never a payout gate.
+///         At deadline the beneficiary is paid whatever was raised, goal
+///         met or not — donors are never refunded.
+/// @dev Amounts/total/contributions/payout are euint64 handles; custody is
+///      real ERC-7984 cUSDCMock via confidentialTransferFrom/Transfer
+///      (testnet mock money). Goal + milestone bps public, so plan shares
+///      derivable; raised total hidden except organizer ACL. Threshold
+///      ebools publicly decryptable. Addresses/timing/donor count public.
 contract CoverMe is ZamaBscConfig {
     // ------------------------------------------------------------------ types
 
     enum Status {
-        Active,
-        Failed, // deadline passed, goal missed -> refunds open
-        Completed, // all milestones released
+        Active, // live immediately on creation
+        PaidOut, // deadline payout to beneficiary (whatever was raised)
         Cancelled // organizer cancelled before any donation
     }
 
     struct Milestone {
-        uint16 bps; // share of goal, basis points; all milestones sum to 10_000
-        bool released;
+        uint16 bps; // spending-plan share (display only), sum 10_000
         bool thresholdChecked;
         ebool thresholdMet; // publicly decryptable snapshot from last check
-        bytes32 evidenceHash; // hash of proof-of-spend evidence, set at release
     }
 
     struct Campaign {
         address organizer;
         address beneficiary; // person or institution paid directly
-        address verifier;
         uint64 goal; // public, in token base units (cUSDCMock: 6 decimals)
         uint64 deadline; // unix seconds
         Status status;
-        bool frozen;
-        bool verified; // verifier approved the campaign; donations require this
-        uint32 donorCount; // unique donor addresses (a zero-value donate still counts)
-        uint16 releasedBps; // cumulative bps released so far
+        uint32 donorCount;
         euint64 total; // encrypted sum of actual transferred donations
-        euint64 releasedTotal; // encrypted sum of actual milestone/surplus payouts
-        euint64 refundedTotal; // encrypted sum of actual refunds
+        euint64 paidTotal; // encrypted beneficiary payout
         ebool goalMet; // publicly decryptable snapshot from last goal check
         bool goalChecked;
         string metadataURI; // off-chain story/evidence pointer (no private docs on-chain)
         Milestone[] milestones;
         mapping(address => euint64) contributions;
         mapping(address => bool) hasDonated;
-        mapping(address => bool) refundClaimed;
     }
 
     // ------------------------------------------------------------------ state
@@ -77,8 +53,6 @@ contract CoverMe is ZamaBscConfig {
     /// @notice ERC-7984 confidential token held in escrow (BSC testnet cUSDCMock).
     IERC7984Minimal public immutable token;
 
-    /// @notice Deployer/admin: can freeze/unfreeze any campaign and mark a campaign
-    ///         failed after deadline + grace if the verifier disappears.
     address public immutable owner;
 
     uint256 public nextCampaignId;
@@ -88,21 +62,11 @@ contract CoverMe is ZamaBscConfig {
 
     uint16 public constant BPS_TOTAL = 10_000;
     uint256 public constant MAX_MILESTONES = 10;
-    uint64 public constant FAILED_GRACE = 7 days;
 
     // ------------------------------------------------------------------ events
     // No event ever carries a plaintext amount.
 
-    event CampaignCreated(
-        uint256 indexed campaignId,
-        address indexed organizer,
-        address indexed beneficiary,
-        address verifier,
-        uint64 goal,
-        uint64 deadline,
-        string metadataURI
-    );
-    event CampaignVerified(uint256 indexed campaignId, address indexed verifier);
+    event CampaignCreated(uint256 indexed campaignId, address indexed organizer, address indexed beneficiary, uint64 goal, uint64 deadline, string metadataURI);
     event DonationReceived(uint256 indexed campaignId, address indexed donor, uint32 donorCount);
     event MilestoneCheckRequested(
         uint256 indexed campaignId,
@@ -111,19 +75,8 @@ contract CoverMe is ZamaBscConfig {
         ebool thresholdMet
     );
     event GoalCheckRequested(uint256 indexed campaignId, ebool goalMet);
-    event MilestoneReleased(
-        uint256 indexed campaignId,
-        uint256 indexed milestoneIndex,
-        uint16 bps,
-        bytes32 evidenceHash
-    );
-    event SurplusReleased(uint256 indexed campaignId, address indexed beneficiary);
-    event CampaignFailed(uint256 indexed campaignId);
-    event CampaignCompleted(uint256 indexed campaignId);
     event CampaignCancelled(uint256 indexed campaignId);
-    event RefundClaimed(uint256 indexed campaignId, address indexed donor);
-    event CampaignFrozen(uint256 indexed campaignId, address indexed by);
-    event CampaignUnfrozen(uint256 indexed campaignId, address indexed by);
+    event BeneficiaryPaid(uint256 indexed campaignId, address indexed beneficiary);
 
     // ------------------------------------------------------------------ errors
 
@@ -133,20 +86,10 @@ contract CoverMe is ZamaBscConfig {
     error InvalidMilestones();
     error CampaignNotFound();
     error NotOrganizer();
-    error NotVerifier();
-    error NotVerifierOrOwner();
     error CampaignNotActive();
-    error CampaignNotVerified();
-    error CampaignFrozenError();
     error DeadlinePassed();
     error DeadlineNotPassed();
     error MilestoneNotFound();
-    error MilestoneAlreadyReleased();
-    error PreviousMilestoneNotReleased();
-    error ThresholdNotChecked();
-    error NotFailed();
-    error AlreadyRefunded();
-    error NoContribution();
     error HasDonations();
     error Reentrant();
 
@@ -165,18 +108,16 @@ contract CoverMe is ZamaBscConfig {
 
     // ------------------------------------------------------------- create/verify
 
-    /// @notice Create a campaign. Organizer is the caller; donations open only
-    ///         after the verifier approves via {verifyCampaign}.
+    /// @notice Create a campaign. Live immediately; no approval gate.
     /// @param milestoneBps Milestone shares of the goal; must sum to 10_000.
     function createCampaign(
         address beneficiary,
-        address verifier,
         uint64 goal,
         uint64 deadline,
         uint16[] calldata milestoneBps,
         string calldata metadataURI
     ) external returns (uint256 campaignId) {
-        if (beneficiary == address(0) || verifier == address(0)) revert ZeroAddress();
+        if (beneficiary == address(0)) revert ZeroAddress();
         if (goal == 0) revert InvalidGoal();
         if (deadline <= block.timestamp) revert InvalidDeadline();
         if (milestoneBps.length == 0 || milestoneBps.length > MAX_MILESTONES) {
@@ -193,35 +134,17 @@ contract CoverMe is ZamaBscConfig {
         Campaign storage c = _campaigns[campaignId];
         c.organizer = msg.sender;
         c.beneficiary = beneficiary;
-        c.verifier = verifier;
         c.goal = goal;
         c.deadline = deadline;
         c.status = Status.Active;
         c.metadataURI = metadataURI;
         for (uint256 i = 0; i < milestoneBps.length; i++) {
             c.milestones.push(
-                Milestone({
-                    bps: milestoneBps[i],
-                    released: false,
-                    thresholdChecked: false,
-                    thresholdMet: ebool.wrap(bytes32(0)),
-                    evidenceHash: bytes32(0)
-                })
+                Milestone({bps: milestoneBps[i], thresholdChecked: false, thresholdMet: ebool.wrap(bytes32(0))})
             );
         }
 
-        emit CampaignCreated(
-            campaignId, msg.sender, beneficiary, verifier, goal, deadline, metadataURI
-        );
-    }
-
-    /// @notice Verifier approves the campaign (evidence reviewed off-chain).
-    function verifyCampaign(uint256 campaignId) external {
-        Campaign storage c = _get(campaignId);
-        if (msg.sender != c.verifier) revert NotVerifier();
-        if (c.status != Status.Active) revert CampaignNotActive();
-        c.verified = true;
-        emit CampaignVerified(campaignId, msg.sender);
+        emit CampaignCreated(campaignId, msg.sender, beneficiary, goal, deadline, metadataURI);
     }
 
     /// @notice Organizer cancels before any donation has arrived.
@@ -249,8 +172,6 @@ contract CoverMe is ZamaBscConfig {
     ) external nonReentrant {
         Campaign storage c = _get(campaignId);
         if (c.status != Status.Active) revert CampaignNotActive();
-        if (!c.verified) revert CampaignNotVerified();
-        if (c.frozen) revert CampaignFrozenError();
         if (block.timestamp > c.deadline) revert DeadlinePassed();
 
         euint64 amount = FHE.fromExternal(encryptedAmount, inputProof);
@@ -282,14 +203,12 @@ contract CoverMe is ZamaBscConfig {
     ///      Re-request after more donations to refresh it.
     function requestMilestoneCheck(uint256 campaignId, uint256 milestoneIndex) external {
         Campaign storage c = _get(campaignId);
-        if (msg.sender != c.organizer && msg.sender != c.verifier) revert NotVerifierOrOwner();
         if (milestoneIndex >= c.milestones.length) revert MilestoneNotFound();
 
         uint64 threshold = _cumulativeThreshold(c, milestoneIndex);
         ebool met = FHE.ge(_totalOrZero(c), threshold);
         FHE.allowThis(met);
         FHE.allow(met, c.organizer);
-        FHE.allow(met, c.verifier);
         FHE.makePubliclyDecryptable(met);
 
         Milestone storage m = c.milestones[milestoneIndex];
@@ -302,12 +221,10 @@ contract CoverMe is ZamaBscConfig {
     ///         the boolean is publicly decryptable, the total is not.
     function requestGoalCheck(uint256 campaignId) external {
         Campaign storage c = _get(campaignId);
-        if (msg.sender != c.organizer && msg.sender != c.verifier) revert NotVerifierOrOwner();
 
         ebool met = FHE.ge(_totalOrZero(c), c.goal);
         FHE.allowThis(met);
         FHE.allow(met, c.organizer);
-        FHE.allow(met, c.verifier);
         FHE.makePubliclyDecryptable(met);
 
         c.goalMet = met;
@@ -315,139 +232,24 @@ contract CoverMe is ZamaBscConfig {
         emit GoalCheckRequested(campaignId, met);
     }
 
-    // ------------------------------------------------------------- milestone release
+    // ------------------------------------------------------------------ payout
 
-    /// @notice Verifier approves milestone evidence and releases that tranche
-    ///         directly to the beneficiary as an encrypted ERC-7984 transfer.
-    /// @dev Sequential: milestone i releases only after i-1. A threshold check must
-    ///      have been requested first, so the public ebool snapshot exists for audit;
-    ///      the verifier is expected to decrypt it (and the total, via selective ACL)
-    ///      and review evidence off-chain before calling. The tranche is
-    ///      goal * bps / 10_000 (derivable from public goal+bps); if escrow holds
-    ///      less, the token clamps the transfer to the available encrypted balance.
-    function approveAndReleaseMilestone(
-        uint256 campaignId,
-        uint256 milestoneIndex,
-        bytes32 evidenceHash
-    ) external nonReentrant {
-        Campaign storage c = _get(campaignId);
-        if (msg.sender != c.verifier) revert NotVerifier();
-        if (c.status != Status.Active) revert CampaignNotActive();
-        if (c.frozen) revert CampaignFrozenError();
-        if (milestoneIndex >= c.milestones.length) revert MilestoneNotFound();
-
-        Milestone storage m = c.milestones[milestoneIndex];
-        if (m.released) revert MilestoneAlreadyReleased();
-        if (milestoneIndex > 0 && !c.milestones[milestoneIndex - 1].released) {
-            revert PreviousMilestoneNotReleased();
-        }
-        if (!m.thresholdChecked) revert ThresholdNotChecked();
-
-        m.released = true;
-        m.evidenceHash = evidenceHash;
-        c.releasedBps += m.bps;
-
-        uint64 tranche = uint64((uint256(c.goal) * m.bps) / BPS_TOTAL);
-        euint64 amount = FHE.asEuint64(tranche);
-        FHE.allowThis(amount);
-        FHE.allowTransient(amount, address(token));
-        euint64 transferred = token.confidentialTransfer(c.beneficiary, amount);
-
-        c.releasedTotal = _add(c.releasedTotal, transferred);
-        _allowAggregate(c, c.releasedTotal);
-        FHE.allow(transferred, c.beneficiary);
-
-        emit MilestoneReleased(campaignId, milestoneIndex, m.bps, evidenceHash);
-
-        if (c.releasedBps == BPS_TOTAL) {
-            c.status = Status.Completed;
-            emit CampaignCompleted(campaignId);
-        }
-    }
-
-    /// @notice After all milestones released, send any surplus above the goal
-    ///         (encrypted total - encrypted released) to the beneficiary.
-    /// @dev Computed entirely under FHE with clamping at zero; the surplus amount
-    ///      is never revealed. Verifier-gated like milestone releases.
-    function releaseSurplus(uint256 campaignId) external nonReentrant {
-        Campaign storage c = _get(campaignId);
-        if (msg.sender != c.verifier) revert NotVerifier();
-        if (c.status != Status.Completed) revert CampaignNotActive();
-        if (c.frozen) revert CampaignFrozenError();
-
-        euint64 surplus = _subClamped(_totalOrZero(c), _orZero(c.releasedTotal));
-        FHE.allowThis(surplus);
-        FHE.allowTransient(surplus, address(token));
-        euint64 transferred = token.confidentialTransfer(c.beneficiary, surplus);
-
-        c.releasedTotal = _add(c.releasedTotal, transferred);
-        _allowAggregate(c, c.releasedTotal);
-        FHE.allow(transferred, c.beneficiary);
-        emit SurplusReleased(campaignId, c.beneficiary);
-    }
-
-    // ------------------------------------------------------------------ failure / refund
-
-    /// @notice Mark a campaign failed after its deadline (goal missed), opening refunds.
-    /// @dev Verifier may call right after the deadline — expected to first decrypt the
-    ///      publicly-decryptable goalMet ebool / selective total. Owner may call after
-    ///      deadline + FAILED_GRACE so funds cannot be stuck by a vanished verifier.
-    ///      A campaign whose milestones are all released is Completed and cannot fail.
-    function markFailed(uint256 campaignId) external {
+    /// @notice Deadline payout: beneficiary receives whatever was raised,
+    ///         goal met or not. Anyone may trigger; funds only go to
+    ///         beneficiary. No refund, no approval, milestones display only.
+    function claimPayout(uint256 campaignId) external nonReentrant {
         Campaign storage c = _get(campaignId);
         if (c.status != Status.Active) revert CampaignNotActive();
         if (block.timestamp <= c.deadline) revert DeadlineNotPassed();
-        bool isVerifier = msg.sender == c.verifier;
-        bool isOwnerAfterGrace =
-            msg.sender == owner && block.timestamp > c.deadline + FAILED_GRACE;
-        if (!isVerifier && !isOwnerAfterGrace) revert NotVerifierOrOwner();
-
-        c.status = Status.Failed;
-        emit CampaignFailed(campaignId);
-    }
-
-    /// @notice Claim an encrypted refund after the campaign failed.
-    /// @dev Refund = contribution * (10_000 - releasedBps) / 10_000, computed under
-    ///      FHE: full refund if nothing was released; if some milestones were paid
-    ///      (e.g. a hospital deposit) donors get back the unreleased share of their
-    ///      own contribution. Integer division dust stays in escrow. One claim per donor.
-    function claimRefund(uint256 campaignId) external nonReentrant {
-        Campaign storage c = _get(campaignId);
-        if (c.status != Status.Failed) revert NotFailed();
-        if (c.frozen) revert CampaignFrozenError();
-        if (c.refundClaimed[msg.sender]) revert AlreadyRefunded();
-        euint64 contribution = c.contributions[msg.sender];
-        if (!FHE.isInitialized(contribution)) revert NoContribution();
-
-        c.refundClaimed[msg.sender] = true;
-
-        uint64 unreleasedBps = uint64(BPS_TOTAL - c.releasedBps);
-        euint64 refundable = FHE.div(FHE.mul(contribution, unreleasedBps), uint64(BPS_TOTAL));
-        FHE.allowThis(refundable);
-        FHE.allowTransient(refundable, address(token));
-        euint64 transferred = token.confidentialTransfer(msg.sender, refundable);
-
-        c.refundedTotal = _add(c.refundedTotal, transferred);
-        _allowAggregate(c, c.refundedTotal);
-        FHE.allow(transferred, msg.sender);
-        emit RefundClaimed(campaignId, msg.sender);
-    }
-
-    // ------------------------------------------------------------------ freeze
-
-    /// @notice Freeze a campaign (dispute/fraud): blocks donate, release and refund.
-    function freeze(uint256 campaignId) external {
-        Campaign storage c = _get(campaignId);
-        if (msg.sender != c.verifier && msg.sender != owner) revert NotVerifierOrOwner();
-        c.frozen = true;
-        emit CampaignFrozen(campaignId, msg.sender);
-    }
-
-    function unfreeze(uint256 campaignId) external {
-        Campaign storage c = _get(campaignId);
-        if (msg.sender != c.verifier && msg.sender != owner) revert NotVerifierOrOwner();
-        c.frozen = false;
-        emit CampaignUnfrozen(campaignId, msg.sender);
+        c.status = Status.PaidOut;
+        euint64 amount = _subClamped(_totalOrZero(c), _orZero(c.paidTotal));
+        FHE.allowThis(amount);
+        FHE.allowTransient(amount, address(token));
+        euint64 transferred = token.confidentialTransfer(c.beneficiary, amount);
+        c.paidTotal = _add(c.paidTotal, transferred);
+        _allowAggregate(c, c.paidTotal);
+        FHE.allow(transferred, c.beneficiary);
+        emit BeneficiaryPaid(campaignId, c.beneficiary);
     }
 
     // ------------------------------------------------------------------ views
@@ -462,14 +264,10 @@ contract CoverMe is ZamaBscConfig {
         returns (
             address organizer,
             address beneficiary,
-            address verifier,
             uint64 goal,
             uint64 deadline,
             Status status,
-            bool frozen,
-            bool verified,
             uint32 donorCount,
-            uint16 releasedBps,
             uint256 milestoneCount,
             string memory metadataURI
         )
@@ -478,14 +276,10 @@ contract CoverMe is ZamaBscConfig {
         return (
             c.organizer,
             c.beneficiary,
-            c.verifier,
             c.goal,
             c.deadline,
             c.status,
-            c.frozen,
-            c.verified,
             c.donorCount,
-            c.releasedBps,
             c.milestones.length,
             c.metadataURI
         );
@@ -497,26 +291,21 @@ contract CoverMe is ZamaBscConfig {
     )
         external
         view
-        returns (uint16 bps, bool released, bool thresholdChecked, ebool thresholdMet, bytes32 evidenceHash)
+        returns (uint16 bps, bool thresholdChecked, ebool thresholdMet)
     {
         Campaign storage c = _get(campaignId);
         if (milestoneIndex >= c.milestones.length) revert MilestoneNotFound();
         Milestone storage m = c.milestones[milestoneIndex];
-        return (m.bps, m.released, m.thresholdChecked, m.thresholdMet, m.evidenceHash);
+        return (m.bps, m.thresholdChecked, m.thresholdMet);
     }
 
-    /// @notice Encrypted total handle. Only organizer + verifier hold ACL access,
-    ///         so only they can user-decrypt the exact aggregate off-chain.
+    /// @notice Encrypted total handle. Only organizer holds ACL access.
     function getEncryptedTotal(uint256 campaignId) external view returns (euint64) {
         return _get(campaignId).total;
     }
 
-    function getEncryptedReleasedTotal(uint256 campaignId) external view returns (euint64) {
-        return _get(campaignId).releasedTotal;
-    }
-
-    function getEncryptedRefundedTotal(uint256 campaignId) external view returns (euint64) {
-        return _get(campaignId).refundedTotal;
+    function getEncryptedPaidTotal(uint256 campaignId) external view returns (euint64) {
+        return _get(campaignId).paidTotal;
     }
 
     /// @notice Encrypted contribution handle; only that donor holds ACL access.
@@ -524,8 +313,7 @@ contract CoverMe is ZamaBscConfig {
         return _get(campaignId).contributions[donor];
     }
 
-    /// @notice Whether `account` holds ACL access to decrypt the encrypted total
-    ///         (organizer + verifier by design; donors/strangers: false).
+    /// @notice Whether `account` can decrypt total (organizer only).
     function canDecryptTotal(uint256 campaignId, address account) external view returns (bool) {
         euint64 total = _get(campaignId).total;
         return FHE.isInitialized(total) && FHE.isAllowed(total, account);
@@ -545,9 +333,6 @@ contract CoverMe is ZamaBscConfig {
         return _get(campaignId).hasDonated[donor];
     }
 
-    function refundClaimed(uint256 campaignId, address donor) external view returns (bool) {
-        return _get(campaignId).refundClaimed[donor];
-    }
 
     /// @notice Publicly decryptable goal-reached snapshot (valid only if goalChecked).
     function getGoalMet(uint256 campaignId) external view returns (bool checked, ebool goalMet) {
@@ -608,11 +393,10 @@ contract CoverMe is ZamaBscConfig {
         return FHE.select(FHE.ge(a, b), FHE.sub(a, b), FHE.asEuint64(0));
     }
 
-    /// @dev Selective disclosure: contract + organizer + verifier can use/decrypt.
+    /// @dev Selective disclosure: contract + organizer only.
     function _allowAggregate(Campaign storage c, euint64 value) internal {
         FHE.allowThis(value);
         FHE.allow(value, c.organizer);
-        FHE.allow(value, c.verifier);
     }
 
     function _cumulativeThreshold(
