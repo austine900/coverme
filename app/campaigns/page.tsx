@@ -1,18 +1,23 @@
 "use client";
 
 import { Search, SearchX } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, DEMO_CAMPAIGNS, type Category } from "@/lib/data";
 import { CampaignCard } from "@/components/CampaignCard";
+import { getAllLocalCampaigns, localCampaignToCampaign } from "@/lib/store";
+import type { Campaign } from "@/lib/data";
 import { Reveal } from "@/components/ui";
 
 export default function CampaignsPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"All" | Category>("All");
 
+  const [local, setLocal] = useState<Campaign[]>([]);
+  useEffect(() => { setLocal(getAllLocalCampaigns().map(localCampaignToCampaign)); }, []);
+  const all = useMemo(() => [...local, ...DEMO_CAMPAIGNS], [local]);
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DEMO_CAMPAIGNS.filter((c) => {
+    return all.filter((c) => {
       if (category !== "All" && c.category !== category) return false;
       if (!q) return true;
       return [c.title, c.beneficiary, c.location, c.category]
@@ -20,7 +25,7 @@ export default function CampaignsPage() {
         .toLowerCase()
         .includes(q);
     });
-  }, [query, category]);
+  }, [query, category, all]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -32,8 +37,10 @@ export default function CampaignsPage() {
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
           Every card shows progress, donor count and milestones — never amounts
-          or a donor leaderboard. These three are labelled demos with seeded
-          progress, not real campaigns.
+          or a donor leaderboard. Campaigns you create are listed here publicly
+          right away. In this build, created campaigns are stored in this
+          browser (no backend yet), so they appear on this device; the three
+          seeded examples are labelled demos.
         </p>
       </Reveal>
 
@@ -77,10 +84,10 @@ export default function CampaignsPage() {
       ) : (
         <div className="mt-14 rounded-[2rem] bg-cream px-6 py-16 text-center ring-1 ring-line" role="status">
           <SearchX className="mx-auto h-12 w-12 text-ink-soft" aria-hidden />
-          <h2 className="mt-4 font-display text-3xl font-semibold">No demo campaigns match</h2>
+          <h2 className="mt-4 font-display text-3xl font-semibold">No campaigns match</h2>
           <p className="mx-auto mt-2 max-w-md text-ink-soft">
-            There are only three labelled demo campaigns in this build. Try a
-            different search or category.
+            Try a different search or category, or start a campaign — it will
+            be listed here as soon as you publish it.
           </p>
           <button
             onClick={() => {
@@ -89,7 +96,7 @@ export default function CampaignsPage() {
             }}
             className="mt-6 rounded-full bg-emerald px-6 py-3 font-semibold text-cream transition hover:bg-emerald-deep"
           >
-            Show all demo campaigns
+            Show all campaigns
           </button>
         </div>
       )}
