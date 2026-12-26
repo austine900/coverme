@@ -108,24 +108,55 @@ Regenerate with the app running on port 3100: `pnpm shots`.
 
 ## Flap track integration (BNB Privacy Hackathon)
 CoverMe switched Zama -> Flap track 2026-12-26 (gallery: Flap 32 projects, none crowdfunding; Zama 142, many analogues).
-Each campaign is a Flap Pool Launch **Launcher**: `Portal.newLauncher(factory, data)` creates `CoverMeLauncher`, donors contribute with anonymous participation (commitment receipt, no amount in events/UI), target met -> `launchTaxTokenV2` launches support token, raise splits 70% milestone escrow / 30% pool seed (configurable), donors claim support tokens pro-rata, tax MARKETING slot to beneficiary, missed goal = full refund. Zama FHE escrow remains supporting amount-privacy layer, labelled. Portal `0x000042108465206185A077Edc3F3fd2b49060000` (BNB + BSC testnet). Contracts: `contracts/contracts/flap/`, frontend `lib/flap.ts` (`NEXT_PUBLIC_FLAP_FACTORY_ADDRESS` enables live). Honest limits: Flap BNB tx value/address/timing public; creation floor may block small launches; mainnet factory needs Flap audit/enablement.
+Each campaign is a Flap Pool Launch **Launcher**: `Portal.newLauncher(factory, data)` creates `CoverMeLauncher`, donors contribute with anonymous participation (commitment receipt, no amount in events/UI), target met -> `launchTaxTokenV2` launches support token, raise splits 45% milestone escrow / 55% pool seed and 90% of supply into pool / 10% donor reserve (configurable `poolBps`/`poolTokenBps`, floor redesign 2026-12-26), donors claim support tokens pro-rata, tax MARKETING slot to beneficiary, missed goal = full refund. Zama FHE escrow remains supporting amount-privacy layer, labelled. Portal `0x000042108465206185A077Edc3F3fd2b49060000` (BNB + BSC testnet). Contracts: `contracts/contracts/flap/`, frontend `lib/flap.ts` (`NEXT_PUBLIC_FLAP_FACTORY_ADDRESS` enables live). Honest limits: Flap BNB tx value/address/timing public; creation floor may block small launches; mainnet factory needs Flap audit/enablement.
 
 
-## Flap creation floor — why the live proof needs 10.1 tBNB in one run
+## Flap creation floor — redesigned from 8.33 to ~2.53 tBNB raise
 
 Flap Pool Launch docs (Basic Mechanism → Graduation):
-https://docs.flap.sh/en/flap/v2/developers/pool-launch/basic-and-mechanism#build-your-own-launch-page-launcher-and-launcher-factory
+https://docs.flap.sh/en/flap/v2/developers/pool-launch/basic-and-mechanism
 
 > `creationFloor = $750 × multiplier × totalSupply / poolToken`;
 > launch allowed ⇔ `quoteUsd ≥ creationFloor` (otherwise `LaunchLiquidityTooLow`).
+> The floor is checked **once, inside the launch transaction**, against the
+> pool quote at launch. Contributions accumulate in the Launcher over days;
+> no single contribution needs to hold the full amount. (Correction,
+> 2026-12-26: an earlier version of this section wrongly framed the full
+> amount as a single-transaction requirement.)
 
-CoverMe puts 50% of supply in the pool (`poolToken = totalSupply / 2`), so
-creation floor = $750 × 2 = **$1,500 of pool quote**. At the testnet BNB
-oracle price observed in our fork proof (~$600), `poolQuote` must be
-**2.5 tBNB**. CoverMe seeds 30% of the raise into the pool (70% milestone
-escrow), so the single campaign contribution must exceed 2.5 / 0.30 =
-**8.333 tBNB** in one launch run; we test with 10 tBNB + gas = 10.1 tBNB.
-Below that, `launchTaxTokenV2` reverts `LaunchLiquidityTooLow` (decoded in
-fork proof: `LaunchLiquidityTooLow($360, $1500)` at 0.6 BNB poolQuote).
-Daily faucet amounts (0.1–0.3 tBNB/day) cannot reach this before the
-Jan 15, 2027 hackathon deadline, hence the lump-sum tBNB grant request.
+`multiplier` is 1 unless Flap agrees a lower one during factory audit, so
+the levers we control are `poolToken` share of supply and `poolBps` share
+of raise seeding the pool. Required raise at BNB oracle ~$600:
+
+| Params (poolBps / poolTokenBps) | Pool quote needed | Raise needed | Escrow |
+|---|---|---|---|
+| 3000 / 5000 (old) | 2.50 tBNB ($1,500) | 8.33 tBNB | 70% |
+| **5500 / 9000 (new default)** | **1.39 tBNB ($833)** | **2.53 tBNB** | **45%** |
+| 5000 / 9000 | 1.39 tBNB | 2.78 tBNB | 50% |
+| 6000 / 9500 | 1.32 tBNB ($789) | 2.19 tBNB | 40% |
+
+New default keeps milestone escrow meaningful (45% of raise; 1.26 tBNB on
+the 2.8 tBNB demo target) and a 10% donor support-token reserve, while
+cutting required raise ~3.3×. Trade-off stated honestly: more of each
+donation seeds pool liquidity and less reaches the beneficiary directly;
+campaigns can choose other splits in config (poolTokenBps 1000–9500).
+Fork proof at new params (target 2.8 tBNB, real Portal code):
+`contracts/flap-fork-proof.json` — launch succeeded, escrow 1.26 tBNB,
+reserve 100,000 COVER. Graduation floor is 2× creation floor, so this
+launch would be allowed but stay "New", not "Graduated" — stated, not hidden.
+
+## Live BSC testnet proof (2026-12-26)
+
+Wallet `0xf502eeE4AC6412907cb3ddAd28F1f775777913A8` (0.1 tBNB faucet grant).
+Partial live proof — factory + Launcher + first contribution; launch after
+accumulation to 2.8 tBNB target (deadline 14 days from creation):
+
+- Factory `0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C`
+  https://testnet.bscscan.com/tx/0x8bc259bd587dab4450a383ef51666f159bb806c774c43cbfe5c80dd9dd57468e
+- Launcher `0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8` via Portal `newLauncher`
+  https://testnet.bscscan.com/tx/0xb2235f102ad7708105040159eb7c6e78adfa17176a82fdd05116b6b75fec28eb
+- Contribute 0.05 tBNB (progress 178 bps, donorCount 1)
+  https://testnet.bscscan.com/tx/0xcf82332c20b3e3c63b20ec5836318541bfadd2100ca40a50c2d7210f5af430bc
+- Predicted support token `0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777` (ends 7777)
+- Raw: `contracts/flap-proof.json`. Remaining: accumulate 2.75 tBNB, then
+  `launch()` → claim → milestone release, same script.
