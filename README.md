@@ -157,6 +157,9 @@ accumulation to 2.8 tBNB target (deadline 14 days from creation):
   https://testnet.bscscan.com/tx/0xb2235f102ad7708105040159eb7c6e78adfa17176a82fdd05116b6b75fec28eb
 - Contribute 0.05 tBNB (progress 178 bps, donorCount 1)
   https://testnet.bscscan.com/tx/0xcf82332c20b3e3c63b20ec5836318541bfadd2100ca40a50c2d7210f5af430bc
+- Contribute 0.20 tBNB more (2026-12-26, Maxin top-up): raised 0.25/2.8
+  tBNB (892 bps), wallet ~0.061 tBNB gas reserve
+  https://testnet.bscscan.com/tx/0x560dc82d550b1276241e9b7cc1a00c9e7c1d7b8c5285ae0c43eac853b15002bb
 - Predicted support token `0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777` (ends 7777)
-- Raw: `contracts/flap-proof.json`. Remaining: accumulate 2.75 tBNB, then
-  `launch()` → claim → milestone release, same script.
+- Raw: `contracts/flap-proof.json`. Remaining: accumulate 2.55 tBNB, then
+  `launch()` → claim → milestone release (`contracts/scripts/flap-contribute.ts`).
