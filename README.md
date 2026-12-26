@@ -21,9 +21,9 @@ No donor refunds.
 *The landing page: what CoverMe is, and the private-giving idea in one screen.*
 
 Onchain, on BSC testnet: the
-[factory](https://testnet.bscscan.com/address/0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C)
-and the first
-[Launcher](https://testnet.bscscan.com/address/0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8)
+[factory](https://testnet.bscscan.com/address/0xaf12322F3E3CB4F714859eaDb0355502dFDE23Ee)
+and the current
+[Launcher](https://testnet.bscscan.com/address/0x1cb55929b90ca5c9E16Bee69f26FE977F270D5aC)
 are public on BscScan — transaction links are in
 [Live BSC testnet proof](#live-bsc-testnet-proof-2026-12-26) below.
 
@@ -187,30 +187,27 @@ launch would be allowed but stay "New", not "Graduated" — stated, not hidden.
 
 ## Live BSC testnet proof (2026-12-26)
 
-Wallet `0xf502eeE4AC6412907cb3ddAd28F1f775777913A8` (0.1 tBNB faucet grant).
-Partial live proof — factory + Launcher + first contribution; launch after
-accumulation to 2.8 tBNB target (deadline 14 days from creation):
+Current contracts are the no-refund / no-approval redesign: beneficiary
+paid whatever was raised at the deadline, milestones display only,
+deep-link in-app-browser wallet connect only.
 
-- Factory `0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C`
-  https://testnet.bscscan.com/tx/0x8bc259bd587dab4450a383ef51666f159bb806c774c43cbfe5c80dd9dd57468e
-- Launcher `0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8` via Portal `newLauncher`
-  https://testnet.bscscan.com/tx/0xb2235f102ad7708105040159eb7c6e78adfa17176a82fdd05116b6b75fec28eb
-- Contribute 0.05 tBNB (progress 178 bps, donorCount 1)
-  https://testnet.bscscan.com/tx/0xcf82332c20b3e3c63b20ec5836318541bfadd2100ca40a50c2d7210f5af430bc
-- Contribute 0.20 tBNB more (2026-12-26, Maxin top-up): raised 0.25/2.8
-  tBNB (892 bps), wallet ~0.061 tBNB gas reserve
-  https://testnet.bscscan.com/tx/0x560dc82d550b1276241e9b7cc1a00c9e7c1d7b8c5285ae0c43eac853b15002bb
+Wallet `0xf502eeE4AC6412907cb3ddAd28F1f775777913A8`.
+Partial live proof — factory + Launcher + first contribution; launch after
+accumulation to the 2.8 tBNB target (deadline 14 days from creation):
+
+- Factory `0xaf12322F3E3CB4F714859eaDb0355502dFDE23Ee`
+  https://testnet.bscscan.com/tx/0x0ae8647501bd3a8004d571a52af8dc15c1a6f4f2b06ebf76a1d3b731a58920e7
+- Launcher `0x1cb55929b90ca5c9E16Bee69f26FE977F270D5aC` via Portal `newLauncher`
+  https://testnet.bscscan.com/tx/0xe6eab9012c02df9389dffabf6bee0274eb38ce5d51ac3b45bc9115d7fc34496a
+- Contribute 0.01 tBNB (progress 35 bps, donorCount 1): raised 0.01/2.8 tBNB
+  https://testnet.bscscan.com/tx/0x09c11060970813309d024b8c75abf34ce02c5709a2794165ca052d1b711b37bc
 - Predicted support token `0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777` (ends 7777)
 - Raw: `contracts/flap-proof.json`.
+- Still needed: +2.79 tBNB accumulated before launch clears the Flap
+  creation floor (contributions accumulate over days; floor checked at launch).
 
-## Redesign 2026-12-26 — redeploy needed
-
-No-refund / no-approval redesign (beneficiary paid whatever raised at
-deadline, milestones display only, WalletConnect removed — deep-link
-in-app-browser connect only) is implemented + tested locally. **The live
-Launcher above is the previous contract version** (verifier/refund model,
-0.25/2.8 tBNB raised). Do not accumulate into it expecting new behaviour:
-redeploy factory + Launcher with redesigned contracts first (needs tBNB
-check: deploy + create + contribute gas, then accumulation to floor),
-update `NEXT_PUBLIC_FLAP_FACTORY_ADDRESS` / `NEXT_PUBLIC_FLAP_LAUNCHER_ADDRESS`,
-and re-run live proof. Dashboard tolerates old Launcher reads meanwhile.
+Previous Launcher `0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8`
+(factory `0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C`, 0.25/2.8 tBNB raised)
+runs the earlier verifier/refund contract and stays under those old rules;
+its proof is preserved in `contracts/flap-proof-old-launcher.json`.
+Do not accumulate into it expecting new behaviour.
