@@ -1,0 +1,59 @@
+{
+  "chainId": 97,
+  "wallet": "0xf502eeE4AC6412907cb3ddAd28F1f775777913A8",
+  "portal": "0x000042108465206185A077Edc3F3fd2b49060000",
+  "targetBnb": "10.0",
+  "steps": [
+    {
+      "name": "deployFactory",
+      "tx": "0xdc8cd0ad243752324b46aec07198d5b79642730dc844f5dad558aab57da722ab",
+      "block": 150694418,
+      "gasUsed": "3476883",
+      "status": 1
+    },
+    {
+      "name": "portal.newLauncher",
+      "tx": "0x80189205364903f367ac9030c9a122f956a5e4d45c003aa1518412d7a979e6d7",
+      "block": 150694419,
+      "gasUsed": "2212880",
+      "status": 1
+    },
+    {
+      "name": "contribute",
+      "tx": "0xb080b43be69d9dffa4b07601d0f6840b2e9d2c8f58e8ec7c25688796c2ce61ab",
+      "block": 150694420,
+      "gasUsed": "117124",
+      "status": 1
+    },
+    {
+      "name": "launchTaxTokenV2",
+      "tx": "0x5ca5e7b75b94d3764d55808d7717fd970f11f95f309a125b2658db06637b82ef",
+      "block": 150694421,
+      "gasUsed": "4281218",
+      "status": 1
+    },
+    {
+      "name": "claimSupport",
+      "tx": "0x776609f2576478c8deb9fd0a8750196789885510819afed8464e8da95decf27e",
+      "block": 150694422,
+      "gasUsed": "184842",
+      "status": 1
+    },
+    {
+      "name": "releaseMilestone0",
+      "tx": "0x6875c61dbbbfac52fa314557125f47b02cf4852e3f9dadf61ea7019a0f028e46",
+      "block": 150694423,
+      "gasUsed": "93434",
+      "status": 1
+    }
+  ],
+  "factory": "0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C",
+  "predictedToken": "0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777",
+  "salt": "0xf9844383ccf1696d39eea7045ce40c9c2bb80708b04338f41c423b2bcca1e9d9",
+  "launcher": "0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8",
+  "launched": true,
+  "supportToken": "0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777",
+  "pool": "0x8795b009C2889E5941e542cfB2Bbd76eff131839",
+  "escrowTotal": "7.0",
+  "reserveReceived": "500000.0"
+}
