@@ -31,7 +31,7 @@ const STEPS = [
   {
     icon: Lock,
     title: "Give privately",
-    body: "Use the donate panel. In the live flow your amount is FHE-encrypted in your browser; here it's a labelled simulation. Watch only the % and donor count move.",
+    body: "Use the donate panel: anonymous participation via the live Flap Launcher on BSC testnet (test tBNB). Watch only the % and donor count move in the UI.",
   },
   {
     icon: Building2,
@@ -70,9 +70,8 @@ export default function DemoPage() {
           CoverMe in 60 seconds.
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
-          Everything here is labelled demo data and local simulation — no
-          transaction is sent. The same screens wire to BSC testnet + Zama FHE
-          when a contract address is configured (see README).
+          Campaign stories are labelled demos. The donate panel is live on BSC
+          testnet via the Flap Launcher — contributions send test tBNB only.
         </p>
       </Reveal>
 
@@ -133,9 +132,8 @@ export default function DemoPage() {
                 <p>Goal <strong>{campaign.goalLabel}</strong> (public)</p>
                 <p>{campaign.daysLeft} days left</p>
                 <p className="mt-2 max-w-xs text-sm text-ink-soft">
-                  Exact total encrypted. Individual amounts never exist in
-                  public — in the live flow they never exist in plaintext
-                  outside the donor&apos;s browser.
+                  Individual amounts never appear in the UI or events. Honest
+                  limit: Flap BNB tx value is visible on the explorer.
                 </p>
               </div>
             </div>
@@ -194,10 +192,9 @@ export default function DemoPage() {
             }}
           />
           <p className="mt-4 rounded-3xl bg-amber-soft/70 px-5 py-4 text-sm leading-relaxed text-[#7a4a12]">
-            <strong>Honest demo note:</strong> seeded campaign, simulated
-            donation, receipt stored only in this browser. Live mode encrypts
-            with the Zama relayer SDK and calls the escrow contract on BSC
-            testnet — code path in <code className="font-mono">lib/zama.ts</code>.
+            <strong>Honest demo note:</strong> seeded campaign story; donation
+            contributes test tBNB to the live Flap demo Launcher on BSC
+            testnet. Receipt stored only in this browser.
           </p>
         </div>
       </div>
