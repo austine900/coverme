@@ -1,285 +1,188 @@
 "use client";
 
 import Link from "next/link";
-import {
-  BadgeCheck,
-  Check,
-  Clock,
-  Eye,
-  EyeOff,
-  FileLock2,
-  FlaskConical,
-  KeyRound,
-  ShieldCheck,
-  Users,
-  X,
-} from "lucide-react";
+import { Clock, FlaskConical, HandCoins, Plus, ReceiptText, Users, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DEMO_CAMPAIGNS } from "@/lib/data";
-import { getOverlay } from "@/lib/store";
-import { MilestoneTimeline } from "@/components/MilestoneTimeline";
+import { getLocalCampaignsByOrganizer, getReceiptsByAddress, type LocalCampaign, type Receipt } from "@/lib/store";
+import { useWallet } from "@/lib/wallet";
+import { FLAP_LAUNCHER, coverMeLauncherAbi } from "@/lib/flap";
+import { BSC_TESTNET } from "@/lib/abi";
+import { CampaignCard } from "@/components/CampaignCard";
 import { DemoBadge, ProgressRing, Reveal } from "@/components/ui";
 
-interface QueueItem {
-  id: string;
-  kind: "Campaign" | "Milestone proof";
-  title: string;
-  detail: string;
-  evidenceHash: string;
-  submitted: string;
-  status: "waiting" | "approved" | "rejected";
+interface ChainState {
+  progressBps: number; donorCount: number; launched: boolean;
+  paidOut: boolean | null; creator: string | null; myContributionTbnb: string | null;
 }
 
-const INITIAL_QUEUE: QueueItem[] = [
-  {
-    id: "q1",
-    kind: "Milestone proof",
-    title: "Funke's surgery — Milestone 2 surgery bill",
-    detail: "Hospital invoice + admission note. Approving releases the 40% tranche to the hospital when the 80% threshold is met.",
-    evidenceHash: "0xdemo…7c2e",
-    submitted: "Demo queue item",
-    status: "waiting",
-  },
-  {
-    id: "q2",
-    kind: "Campaign",
-    title: "New school-fees campaign (demo)",
-    detail: "Fee invoice and student ID checked privately. Public would see only the Verified badge.",
-    evidenceHash: "0xdemo…b904",
-    submitted: "Demo queue item",
-    status: "waiting",
-  },
-  {
-    id: "q3",
-    kind: "Milestone proof",
-    title: "Street transformer — supplier pro-forma",
-    detail: "Supplier quote for the 50% deposit tranche. Release goes to the supplier, not the association.",
-    evidenceHash: "0xdemo…51ad",
-    submitted: "Demo queue item",
-    status: "waiting",
-  },
-];
-
 export default function DashboardPage() {
-  const campaign = DEMO_CAMPAIGNS[0];
-  const [tab, setTab] = useState<"organizer" | "verifier">("organizer");
-  const [percent, setPercent] = useState(campaign.percent);
-  const [donors, setDonors] = useState(campaign.donorCount);
-  const [decrypted, setDecrypted] = useState(false);
-  const [releaseRequested, setReleaseRequested] = useState(false);
-  const [queue, setQueue] = useState(INITIAL_QUEUE);
+  const wallet = useWallet();
+  const address = wallet.address;
+  const [mine, setMine] = useState<LocalCampaign[]>([]);
+  const [receipts, setReceipts] = useState<Receipt[]>([]);
+  const [chain, setChain] = useState<ChainState | null>(null);
+  const [chainError, setChainError] = useState<string | null>(null);
 
   useEffect(() => {
-    const overlay = getOverlay(campaign.id);
-    setPercent(Math.min(100, campaign.percent + overlay.extraPercent));
-    setDonors(campaign.donorCount + overlay.extraDonors);
-  }, [campaign.id, campaign.percent, campaign.donorCount]);
+    if (!address) { setMine([]); setReceipts([]); return; }
+    setMine(getLocalCampaignsByOrganizer(address));
+    setReceipts(getReceiptsByAddress(address));
+  }, [address]);
 
-  // Demo-only illustrative aggregate derived from the seeded % — labelled as such.
-  const demoAggregateUsdt = Math.round((percent / 100) * campaign.goalUsdt);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { createPublicClient, http, formatEther } = await import("viem");
+        const client = createPublicClient({ transport: http(BSC_TESTNET.rpcUrl) });
+        const base = { address: FLAP_LAUNCHER as `0x${string}`, abi: coverMeLauncherAbi } as const;
+        const [progress, donors, launched] = await Promise.all([
+          client.readContract({ ...base, functionName: "progressBps" }),
+          client.readContract({ ...base, functionName: "donorCount" }),
+          client.readContract({ ...base, functionName: "launched" }),
+        ]);
+        const opt = async <T,>(fn: () => Promise<T>): Promise<T | null> => { try { return await fn(); } catch { return null; } };
+        const paidOut = await opt(() => client.readContract({ ...base, functionName: "paidOut" }));
+        const creator = await opt(() => client.readContract({ ...base, functionName: "creator" }));
+        const mineWei = address
+          ? await opt(() => client.readContract({ ...base, functionName: "myContribution", account: address as `0x${string}` }))
+          : null;
+        if (!cancelled) setChain({
+          progressBps: Number(progress), donorCount: Number(donors), launched: Boolean(launched),
+          paidOut: paidOut === null ? null : Boolean(paidOut),
+          creator: creator ? String(creator) : null,
+          myContributionTbnb: mineWei === null ? null : formatEther(mineWei as bigint),
+        });
+      } catch (e) {
+        if (!cancelled) setChainError(e instanceof Error ? e.message : "Chain read failed");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [address]);
 
-  function decide(id: string, status: "approved" | "rejected") {
-    setQueue((prev) => prev.map((q) => (q.id === id ? { ...q, status } : q)));
-  }
+  const isLiveCreator = !!(address && chain?.creator && chain.creator.toLowerCase() === address.toLowerCase());
+  const short = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <Reveal>
-        <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-emerald">
-          <FlaskConical className="h-4 w-4" aria-hidden /> Dashboard · demo data
-        </p>
+        <p className="text-sm font-bold uppercase tracking-widest text-emerald">Dashboard</p>
         <h1 className="mt-3 font-display text-5xl font-semibold leading-tight sm:text-6xl">
-          Your campaign, your keys.
+          {address ? "Your dashboard." : "Connect to see your dashboard."}
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
-          Organizers can selectively decrypt their exact aggregate. Verifiers
-          approve campaigns and milestone proof. The public still sees only a
-          percentage. Everything on this page is labelled demo data.
+          {address
+            ? <>Connected as <strong className="text-ink">{short}</strong>{wallet.onBscTestnet ? " on BSC testnet" : " — switch to BSC testnet (97)"}. Campaigns and contributions below are yours, read by wallet address. Demo campaigns are separate, at the bottom.</>
+            : "Your campaigns and contributions are tied to your wallet address. Connect a wallet — demo data is labelled separately below and is never shown as yours."}
         </p>
+        {!address && (
+          <button onClick={wallet.openWalletModal} className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3.5 text-lg font-semibold text-cream shadow-lg shadow-emerald/25 transition hover:bg-emerald-deep">
+            <Wallet className="h-5 w-5" aria-hidden /> Connect wallet
+          </button>
+        )}
       </Reveal>
 
-      <div className="mt-9 inline-flex rounded-full bg-cream p-1.5 ring-1 ring-line" role="tablist" aria-label="Dashboard role">
-        {(
-          [
-            ["organizer", "Organizer view"],
-            ["verifier", "Verifier queue"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value}
-            role="tab"
-            aria-selected={tab === value}
-            onClick={() => setTab(value)}
-            className={`rounded-full px-5 py-2.5 font-semibold transition ${
-              tab === value ? "bg-ink text-cream" : "text-ink-soft hover:bg-sand"
-            }`}
-          >
-            {label}
-            {value === "verifier" && (
-              <span className="ml-2 rounded-full bg-amber-warm px-2 py-0.5 text-xs font-bold text-ink">
-                {queue.filter((q) => q.status === "waiting").length}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {tab === "organizer" ? (
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
-          <section className="rounded-[2rem] bg-cream p-6 ring-1 ring-line sm:p-8" aria-label="Your demo campaign">
-            <div className="flex items-center gap-2">
-              <DemoBadge />
-              <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-deep">
-                <BadgeCheck className="h-4 w-4" aria-hidden /> Verified need
-              </span>
-            </div>
-            <h2 className="mt-3 font-display text-3xl font-semibold">{campaign.title}</h2>
-            <div className="mt-6 flex flex-wrap items-center gap-6">
-              <ProgressRing percent={percent} size={128} />
-              <dl className="space-y-2.5 text-[15px]">
-                <div className="flex items-center gap-2 font-medium">
-                  <Users className="h-4 w-4 text-emerald" aria-hidden /> {donors} private donors
-                </div>
-                <div className="flex items-center gap-2 font-medium">
-                  <Clock className="h-4 w-4 text-emerald" aria-hidden /> {campaign.daysLeft} days left
-                </div>
-                <div className="font-medium">Goal {campaign.goalLabel} (public)</div>
-              </dl>
-            </div>
-
-            <div className="mt-7 rounded-3xl bg-ink p-6 text-cream">
-              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-warm">
-                <KeyRound className="h-4 w-4" aria-hidden /> Selective decryption — organizer only
-              </p>
-              {decrypted ? (
-                <div role="status">
-                  <p className="mt-3 font-display text-4xl font-semibold">
-                    {demoAggregateUsdt.toLocaleString()} USDT
-                    <span className="ml-2 align-middle text-base font-normal text-cream/70">
-                      ≈ ₦{(demoAggregateUsdt * 1500).toLocaleString("en-NG")} est.
-                    </span>
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-cream/75">
-                    Demo figure derived from the seeded percentage. In the live
-                    flow this aggregate is decrypted for your key only — donors
-                    and individual amounts stay encrypted even from you.
-                  </p>
-                  <button
-                    onClick={() => setDecrypted(false)}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/20"
-                  >
-                    <EyeOff className="h-4 w-4" aria-hidden /> Hide again
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  <p className="mt-3 font-mono text-xl tracking-widest text-cream/60" aria-label="Exact total encrypted">
-                    •••• USDT encrypted
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-cream/75">
-                    The public sees {Math.round(percent)}%. You — and only you —
-                    can decrypt the exact aggregate.
-                  </p>
-                  <button
-                    onClick={() => setDecrypted(true)}
-                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-warm px-5 py-2.5 font-semibold text-ink transition hover:bg-[#f2c063]"
-                  >
-                    <Eye className="h-4 w-4" aria-hidden /> Decrypt my exact total (demo)
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href={`/campaign/${campaign.id}`}
-                className="rounded-full bg-emerald px-5 py-2.5 font-semibold text-cream transition hover:bg-emerald-deep"
-              >
-                View public page
+      {address && (
+        <>
+          <section aria-label="Your campaigns" className="mt-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-3xl font-semibold">Your campaigns</h2>
+              <Link href="/create" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 font-semibold text-cream transition hover:bg-emerald-deep">
+                <Plus className="h-4 w-4" aria-hidden /> Start a campaign
               </Link>
-              <button
-                onClick={() => setReleaseRequested(true)}
-                disabled={releaseRequested}
-                className="rounded-full bg-paper px-5 py-2.5 font-semibold ring-1 ring-line transition hover:bg-sand disabled:opacity-60"
-              >
-                {releaseRequested
-                  ? "Milestone release requested (demo)"
-                  : "Request milestone 2 release"}
-              </button>
             </div>
-            {releaseRequested && (
-              <p className="mt-3 text-sm text-ink-soft" role="status">
-                Demo: in the live flow your proof goes to the verifier queue;
-                escrow releases to the hospital only after approval and the
-                80% encrypted threshold check.
-              </p>
+            {mine.length === 0 && !isLiveCreator ? (
+              <div className="mt-5 rounded-[2rem] bg-cream p-8 text-center ring-1 ring-line">
+                <p className="font-display text-2xl font-semibold">No campaigns yet for {short}</p>
+                <p className="mx-auto mt-2 max-w-md text-ink-soft">Publish one — it goes live immediately, no approval. Beneficiary is paid whatever is raised at the deadline.</p>
+                <Link href="/create" className="mt-5 inline-flex rounded-full bg-emerald px-6 py-3 font-semibold text-cream transition hover:bg-emerald-deep">Start a campaign</Link>
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                {mine.map((c) => (
+                  <article key={c.id} className="rounded-[1.75rem] bg-cream p-6 ring-1 ring-line">
+                    <p className="text-xs font-bold uppercase tracking-widest text-emerald">Yours · live — no approval</p>
+                    <h3 className="mt-2 font-display text-2xl font-semibold">{c.title}</h3>
+                    <p className="mt-1 text-sm text-ink-soft">For {c.beneficiary} · goal {c.goalLabel} · {c.days} days</p>
+                    <ul className="mt-4 space-y-1.5 text-sm text-ink-soft">
+                      {c.milestones.map((m) => <li key={m.title}>{m.sharePct}% — {m.title} <span className="text-xs">(spending plan, display only)</span></li>)}
+                    </ul>
+                    <p className="mt-4 text-sm font-medium">Deadline payout: beneficiary receives whatever is raised. No refunds.</p>
+                  </article>
+                ))}
+                {isLiveCreator && chain && (
+                  <article className="rounded-[1.75rem] bg-ink p-6 text-cream">
+                    <p className="text-xs font-bold uppercase tracking-widest text-amber-warm">Yours · live Flap Launcher</p>
+                    <p className="mt-2 break-all font-mono text-sm">{FLAP_LAUNCHER}</p>
+                    <p className="mt-3">{(chain.progressBps / 100).toFixed(2)}% of target · {chain.donorCount} donors · {chain.launched ? "launched" : "not launched yet"}</p>
+                  </article>
+                )}
+              </div>
             )}
           </section>
 
-          <section aria-label="Milestones">
-            <h2 className="mb-5 font-display text-3xl font-semibold">Milestones</h2>
-            <MilestoneTimeline milestones={campaign.milestones} percent={percent} />
+          <section aria-label="Your contributions" className="mt-12">
+            <h2 className="font-display text-3xl font-semibold">Your contributions</h2>
+            {receipts.length === 0 ? (
+              <div className="mt-5 rounded-[2rem] bg-cream p-8 text-center ring-1 ring-line">
+                <ReceiptText className="mx-auto h-10 w-10 text-emerald" aria-hidden />
+                <p className="mt-3 font-display text-2xl font-semibold">No contributions from {short} yet</p>
+                <p className="mx-auto mt-2 max-w-md text-ink-soft">When you donate with this wallet, your private receipts appear here — amounts visible only to you.</p>
+              </div>
+            ) : (
+              <ul className="mt-5 space-y-3">
+                {receipts.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-cream p-5 ring-1 ring-line">
+                    <div>
+                      <p className="font-semibold">{r.campaignTitle}</p>
+                      <p className="text-sm text-ink-soft">{r.amountUsdt} {r.unit ?? "USDT"} · {r.mode} · {new Date(r.createdAt).toLocaleDateString()}</p>
+                    </div>
+                    <Link href={`/receipt/${r.id}`} className="rounded-full bg-paper px-4 py-2 text-sm font-semibold ring-1 ring-line transition hover:bg-sand">Private receipt</Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
-        </div>
-      ) : (
-        <section className="mt-8" aria-label="Verifier queue">
-          <div className="flex items-start gap-3 rounded-[2rem] bg-mint/70 p-6 ring-1 ring-emerald/20">
-            <ShieldCheck className="mt-1 h-7 w-7 shrink-0 text-emerald-deep" aria-hidden />
-            <p className="leading-relaxed text-ink">
-              <strong>Verifier role (demo).</strong> Evidence documents are
-              private to you; the public sees your badge and the proof hash,
-              never the documents. Approving a milestone releases escrow to
-              the institution — you never touch the money either. Decisions
-              here are local demo state.
-            </p>
-          </div>
-          <div className="mt-6 grid gap-5 lg:grid-cols-3">
-            {queue.map((item) => (
-              <article key={item.id} className="flex h-full flex-col rounded-[1.75rem] bg-cream p-6 ring-1 ring-line">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-sand px-3 py-1 text-xs font-bold uppercase tracking-wide text-ink-soft">
-                    {item.kind}
-                  </span>
-                  <DemoBadge />
-                </div>
-                <h3 className="mt-4 font-display text-xl font-semibold leading-snug">{item.title}</h3>
-                <p className="mt-2 flex-1 text-[15px] leading-relaxed text-ink-soft">{item.detail}</p>
-                <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft">
-                  <FileLock2 className="h-4 w-4 text-emerald" aria-hidden />
-                  Evidence private · hash {item.evidenceHash}
-                </p>
-                {item.status === "waiting" ? (
-                  <div className="mt-5 flex gap-2">
-                    <button
-                      onClick={() => decide(item.id, "approved")}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-emerald px-4 py-2.5 font-semibold text-cream transition hover:bg-emerald-deep"
-                    >
-                      <Check className="h-4 w-4" aria-hidden /> Approve
-                    </button>
-                    <button
-                      onClick={() => decide(item.id, "rejected")}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-paper px-4 py-2.5 font-semibold ring-1 ring-line transition hover:bg-red-50 hover:text-red-700"
-                    >
-                      <X className="h-4 w-4" aria-hidden /> Reject
-                    </button>
-                  </div>
-                ) : (
-                  <p
-                    role="status"
-                    className={`mt-5 rounded-full px-4 py-2.5 text-center font-semibold ${
-                      item.status === "approved"
-                        ? "bg-mint text-emerald-deep"
-                        : "bg-red-50 text-red-800"
-                    }`}
-                  >
-                    {item.status === "approved" ? "Approved (demo decision)" : "Rejected (demo decision)"}
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
-        </section>
+        </>
       )}
+
+      <section aria-label="Live Flap Launcher on BSC testnet" className="mt-12 rounded-[2rem] bg-cream p-6 ring-1 ring-line sm:p-8">
+        <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-emerald">
+          <HandCoins className="h-4 w-4" aria-hidden /> Live Flap Launcher · BSC testnet
+        </p>
+        {chain ? (
+          <div className="mt-5 flex flex-wrap items-center gap-6">
+            <ProgressRing percent={chain.progressBps / 100} size={112} />
+            <dl className="space-y-2 text-[15px]">
+              <div className="flex items-center gap-2 font-medium"><Users className="h-4 w-4 text-emerald" aria-hidden /> {chain.donorCount} donors onchain</div>
+              <div className="flex items-center gap-2 font-medium"><Clock className="h-4 w-4 text-emerald" aria-hidden /> {chain.launched ? "Support token launched" : "Accumulating toward launch / deadline settle"}</div>
+              <div className="break-all font-mono text-xs text-ink-soft">{FLAP_LAUNCHER}</div>
+              {address && chain.myContributionTbnb !== null && (
+                <div className="font-medium">Your onchain contribution: {chain.myContributionTbnb} tBNB</div>
+              )}
+              {address && chain.myContributionTbnb === null && (
+                <div className="text-sm text-ink-soft">Live Launcher is the previous deployment (redeploy pending for redesigned contract) — per-wallet contribution read unavailable there; receipts above are yours.</div>
+              )}
+            </dl>
+          </div>
+        ) : (
+          <p className="mt-4 text-ink-soft" role="status">{chainError ? `Chain read failed: ${chainError}` : "Reading BSC testnet…"}</p>
+        )}
+        <p className="mt-4 text-sm text-ink-soft">Deadline settle: launch if Flap floor met, else direct payout — beneficiary paid whatever was raised, no refunds, no approval.</p>
+      </section>
+
+      <section aria-label="Demo campaigns" className="mt-16">
+        <div className="flex items-center gap-3">
+          <FlaskConical className="h-6 w-6 text-[#7a4a12]" aria-hidden />
+          <h2 className="font-display text-3xl font-semibold">Demo campaigns</h2>
+          <DemoBadge />
+        </div>
+        <p className="mt-2 max-w-2xl text-ink-soft">Labelled examples for judging — not yours, not real people, never real money. Shown separately from your dashboard above.</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {DEMO_CAMPAIGNS.map((c) => <CampaignCard key={c.id} campaign={c} />)}
+        </div>
+      </section>
     </div>
   );
 }
