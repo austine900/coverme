@@ -12,6 +12,7 @@ export interface Receipt {
   campaignTitle: string;
   /** The donor's own amount — visible only on their private receipt. */
   amountUsdt: number;
+  unit?: string;
   display: "anonymous" | "name" | "message";
   displayName?: string;
   message?: string;

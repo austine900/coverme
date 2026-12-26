@@ -4,12 +4,16 @@
  * BNB Chain Testnet (docs.flap.sh, Build on Pool Launch Protocol).
  * Campaign flow: Portal.newLauncher(factory, data) -> CoverMeLauncher
  * (private raise, anonymous participation) -> launchTaxTokenV2 support
- * token, raise split milestone-escrow / pool-seed, donors claim support.
+ * token, raise split 45% milestone-escrow / 55% pool-seed, 90% supply
+ * into pool / 10% donor reserve (floor redesign), donors claim support.
+ * Live factory (BSC testnet): 0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C
+ * Live demo Launcher: 0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8 (target 2.8 tBNB)
  * Zama FHE escrow (lib/zama.ts) remains supporting amount-privacy layer.
  */
 export const FLAP_PORTAL = "0x000042108465206185A077Edc3F3fd2b49060000" as const;
-export const FLAP_FACTORY = (process.env.NEXT_PUBLIC_FLAP_FACTORY_ADDRESS ?? "").trim();
-export const IS_FLAP_LIVE = /^0x[a-fA-F0-9]{40}$/.test(FLAP_FACTORY);
+export const FLAP_FACTORY = (process.env.NEXT_PUBLIC_FLAP_FACTORY_ADDRESS ?? "0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C").trim();
+export const FLAP_LAUNCHER = (process.env.NEXT_PUBLIC_FLAP_LAUNCHER_ADDRESS ?? "0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8").trim();
+export const IS_FLAP_LIVE = /^0x[a-fA-F0-9]{40}$/.test(FLAP_FACTORY) && /^0x[a-fA-F0-9]{40}$/.test(FLAP_LAUNCHER);
 
 export const flapPortalAbi = [
   { type: "function", name: "newLauncher", stateMutability: "payable",
