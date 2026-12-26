@@ -31,7 +31,7 @@ export default function CreatePage() {
   const wallet = useWallet();
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
@@ -91,21 +91,23 @@ export default function CreatePage() {
     "w-full rounded-2xl bg-paper px-4 py-3 ring-1 ring-line transition focus:ring-2 focus:ring-emerald";
   const labelCls = "mb-1.5 block text-sm font-semibold";
 
-  if (submitted) {
+  if (submittedId) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
         <BadgeCheck className="mx-auto h-16 w-16 text-emerald" aria-hidden />
         <h1 className="mt-5 font-display text-5xl font-semibold">Campaign live — no approval</h1>
         <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
-          Saved under your connected wallet and shown on your dashboard.
-          Beneficiary is paid whatever is raised at the deadline, goal met
-          or not. No donor refunds. <strong className="text-ink">Demo build:</strong>{" "}
-          campaign record is local to this browser; live Flap Launcher creation
-          is the redeploy step.
+          Listed publicly on the campaigns page and saved under your
+          connected wallet on your dashboard, where you can edit, share or
+          delete it. Beneficiary is paid whatever is raised at the deadline,
+          goal met or not. No donor refunds. In this build the campaign
+          record is stored in this browser, so it is listed on this device
+          until onchain listing is wired.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/dashboard" className="rounded-full bg-emerald px-6 py-3 font-semibold text-cream transition hover:bg-emerald-deep">Open my dashboard</Link>
-          <Link href="/campaigns" className="rounded-full bg-cream px-6 py-3 font-semibold ring-1 ring-line transition hover:bg-sand">See demo campaigns</Link>
+          <Link href={`/campaign/${submittedId}`} className="rounded-full bg-emerald px-6 py-3 font-semibold text-cream transition hover:bg-emerald-deep">View my campaign</Link>
+          <Link href="/campaigns" className="rounded-full bg-cream px-6 py-3 font-semibold ring-1 ring-line transition hover:bg-sand">See it listed publicly</Link>
+          <Link href="/dashboard" className="rounded-full bg-cream px-6 py-3 font-semibold ring-1 ring-line transition hover:bg-sand">Open my dashboard</Link>
         </div>
       </div>
     );
@@ -374,8 +376,9 @@ export default function CreatePage() {
                 type="button"
                 onClick={() => {
                   if (!wallet.address) { wallet.openWalletModal(); setError("Connect wallet first so campaign saves under your address."); return; }
-                  saveLocalCampaign({ id: `local-${Date.now().toString(36)}`, title: title.trim(), category, beneficiary: beneficiary.trim(), goalLabel: `₦${goalNum.toLocaleString("en-NG")}`, days: Number(days) || 30, organizerAddress: wallet.address, milestones, createdAt: new Date().toISOString() });
-                  setSubmitted(true);
+                  const id = `local-${Date.now().toString(36)}`;
+                  saveLocalCampaign({ id, title: title.trim(), category, beneficiary: beneficiary.trim(), goalLabel: `₦${goalNum.toLocaleString("en-NG")}`, goalNgn: goalNum, days: Number(days) || 30, organizerAddress: wallet.address, milestones, story: story.trim(), location: location.trim(), payoutTo: payout === "institution" ? institution.trim() : "Beneficiary at deadline payout", createdAt: new Date().toISOString() });
+                  setSubmittedId(id);
                 }}
                 className="inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3 font-semibold text-cream shadow-lg shadow-emerald/25 transition hover:bg-emerald-deep"
               >
