@@ -22,7 +22,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "CoverMe — Private giving. Public proof.",
   description:
-    "Private crowdfunding on BNB Chain via Flap Pool Launch, with Zama FHE amount privacy. Donors give without exposing amount or identity; everyone can verify goal progress, milestones and proof of spend.",
+    "Private crowdfunding on BNB Chain via Flap Pool Launch: anonymous participation, milestone escrow. Zama FHE supporting layer. Donors give without exposing amount or identity; everyone can verify goal progress, milestones and proof of spend.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

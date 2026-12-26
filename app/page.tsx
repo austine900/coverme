@@ -47,19 +47,19 @@ const STEPS = [
   {
     icon: Lock,
     title: "2 · Private giving",
-    body: "Donations are encrypted in the donor's browser with Zama FHE and added to an encrypted total on BNB Chain. Progress shows as a percentage. Amounts never appear.",
+    body: "Each campaign is a Flap Pool Launch Launcher. Donors participate anonymously — no amount in the UI or events, only a commitment receipt. Progress shows as a percentage.",
   },
   {
     icon: Building2,
     title: "3 · Public proof",
-    body: "Milestone thresholds are checked on ciphertext. When one is met and proof of spend is verified, escrow pays the institution directly. Missed goal? Donors are refunded.",
+    body: "At target the Launcher launches a support token: 45% milestone escrow, 55% pool seed. Verified milestones pay the institution directly. Missed goal? Donors are refunded.",
   },
 ];
 
 const FAQ = [
   {
     q: "Is the amount really hidden?",
-    a: "Yes — that's the core of the design. The amount is encrypted in your browser with Zama FHE (fully homomorphic encryption) and the contract adds ciphertexts together without decrypting them. The public percentage and donor count are derived without exposing who gave what. Honest limit: wallet addresses and transaction timing are still public onchain, as on any chain. See the privacy page.",
+    a: "In the campaign UI and contract events, yes: anonymous participation via the Flap Launcher, no donor list, no amounts, progress as %. Honest limit: on the Flap BNB rail the transaction value, address and timing are visible on the explorer. Zama FHE is a supporting amount-privacy layer in the escrow design, not the Flap rail itself. See the privacy page.",
   },
   {
     q: "Who verifies campaigns and milestones?",
@@ -79,7 +79,7 @@ const FAQ = [
   },
   {
     q: "Is this real money right now?",
-    a: "No. This build runs on BSC testnet with clearly-labelled demo campaigns. When no contract address is configured, donations are local simulations and the UI says so. Nothing here is a real campaign or real funds.",
+    a: "No. BSC testnet only, demo campaign stories. The Flap factory and demo Launcher are live on testnet, so a contribution sends test tBNB — never real money.",
   },
 ];
 
@@ -137,7 +137,7 @@ export default function LandingPage() {
             </Reveal>
             <Reveal delay={0.24}>
               <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-ink-soft">
-                {["BSC testnet (chain 97)", "Flap Pool Launch Launcher", "Private fundraising, anonymous participation", "Zama FHE amount privacy", "No donor leaderboard, ever"].map(
+                {["BSC testnet (chain 97)", "Flap Pool Launch Launcher", "Private fundraising, anonymous participation", "Zama FHE supporting layer", "No donor leaderboard, ever"].map(
                   (item) => (
                     <li key={item} className="inline-flex items-center gap-1.5">
                       <ShieldCheck className="h-4 w-4 text-emerald" aria-hidden />
@@ -296,7 +296,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- Why BNB / Zama ---------- */}
+      {/* ---------- Why BNB / Flap ---------- */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div className="grain relative overflow-hidden rounded-[2.5rem] bg-emerald-deep px-6 py-12 text-cream sm:px-12 lg:px-16">
           <div
@@ -316,7 +316,7 @@ export default function LandingPage() {
               <p className="mt-4 max-w-lg text-lg leading-relaxed text-cream/85">
                 Crowdfunding is the rare case where both sides want privacy and
                 proof at the same time. Remove the privacy and CoverMe collapses
-                into a worse GoFundMe. With Flap launch infrastructure + FHE privacy, the chain proves the goal,
+                into a worse GoFundMe. With Flap launch infrastructure, the chain proves the goal,
                 the milestones and the spend — while the people stay private.
               </p>
             </Reveal>
@@ -329,8 +329,8 @@ export default function LandingPage() {
                 },
                 {
                   icon: Lock,
-                  title: "Zama FHE",
-                  body: "Totals and milestone thresholds computed on encrypted donations. Decrypt the %, never the person.",
+                  title: "Zama FHE (supporting)",
+                  body: "Supporting amount-privacy layer for the escrow design: totals computable while encrypted. The Flap Launcher is the fundraising rail.",
                 },
                 {
                   icon: ShieldCheck,
