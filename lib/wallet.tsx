@@ -72,9 +72,7 @@ export function detectedWallets(): WalletKind[] {
  * Mobile deep links: open CoverMe inside the wallet app's in-app browser
  * with ?autoconnect=1, so on arrival the injected provider is used and
  * the connect prompt + BSC testnet (97) switch fire automatically.
- * There is no true "sign in app then redirect back to Safari/Chrome"
- * without WalletConnect (needs a Reown project ID — not configured);
- * the in-app-browser route is the supported no-ID pattern.
+ * Deep-link in-app-browser route only (no WalletConnect dependency).
  */
 export function walletDeepLink(kind: Exclude<WalletKind, "injected">, pageUrl: string): string {
   const u = new URL(pageUrl);
@@ -92,7 +90,6 @@ export function walletDeepLink(kind: Exclude<WalletKind, "injected">, pageUrl: s
   }
 }
 
-export const WALLET_CONNECT_PROJECT_ID = (process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID ?? "").trim();
 
 interface WalletState {
   address: string | null; chainId: number | null; connecting: boolean;

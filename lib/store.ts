@@ -16,7 +16,7 @@ export interface Receipt {
   display: "anonymous" | "name" | "message";
   displayName?: string;
   message?: string;
-  refundIfMissed: boolean;
+  donorAddress?: string;
   mode: "demo" | "live";
   txHash?: string;
   createdAt: string;
@@ -30,6 +30,7 @@ export interface DemoOverlay {
 
 const RECEIPTS_KEY = "coverme.receipts.v1";
 const OVERLAY_KEY = "coverme.overlay.v1";
+const CAMPAIGNS_KEY = "coverme.campaigns.v1";
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -85,4 +86,24 @@ export function applyDemoDonation(
 export function newReceiptId(): string {
   const rand = Math.random().toString(36).slice(2, 8);
   return `cm-${Date.now().toString(36)}-${rand}`;
+}
+
+export interface LocalCampaign {
+  id: string; title: string; category: string; beneficiary: string;
+  goalLabel: string; days: number; organizerAddress: string;
+  milestones: { title: string; sharePct: number }[]; createdAt: string;
+}
+export function saveLocalCampaign(c: LocalCampaign) {
+  const all = read<LocalCampaign[]>(CAMPAIGNS_KEY, []);
+  write(CAMPAIGNS_KEY, [c, ...all.filter((x) => x.id !== c.id)]);
+}
+export function getLocalCampaignsByOrganizer(address: string): LocalCampaign[] {
+  const a = address.toLowerCase();
+  return read<LocalCampaign[]>(CAMPAIGNS_KEY, []).filter((c) => c.organizerAddress.toLowerCase() === a);
+}
+export function getReceiptsByAddress(address: string): Receipt[] {
+  const a = address.toLowerCase();
+  return Object.values(read<Record<string, Receipt>>(RECEIPTS_KEY, {}))
+    .filter((r) => r.donorAddress?.toLowerCase() === a)
+    .sort((x, y) => y.createdAt.localeCompare(x.createdAt));
 }

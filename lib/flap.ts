@@ -4,7 +4,7 @@
  * BNB Chain Testnet (docs.flap.sh, Build on Pool Launch Protocol).
  * Campaign flow: Portal.newLauncher(factory, data) -> CoverMeLauncher
  * (private raise, anonymous participation) -> launchTaxTokenV2 support
- * token, raise split 45% milestone-escrow / 55% pool-seed, 90% supply
+ * token, raise split 45% beneficiary payout / 55% pool-seed; deadline settle pays beneficiary whatever raised (launch if floor met, else direct), no refund/no approval, milestones display only, 90% supply
  * into pool / 10% donor reserve (floor redesign), donors claim support.
  * Live factory (BSC testnet): 0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C
  * Live demo Launcher: 0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8 (target 2.8 tBNB)
@@ -39,7 +39,13 @@ export const coverMeLauncherAbi = [
   { type: "function", name: "launch", stateMutability: "nonpayable", inputs: [],
     outputs: [{ name: "token", type: "address" }, { name: "pool", type: "address" }] },
   { type: "function", name: "claimSupport", stateMutability: "nonpayable", inputs: [], outputs: [] },
-  { type: "function", name: "refund", stateMutability: "nonpayable", inputs: [], outputs: [] },
+  { type: "function", name: "claimPayout", stateMutability: "nonpayable", inputs: [], outputs: [] },
+  { type: "function", name: "settle", stateMutability: "nonpayable", inputs: [], outputs: [] },
+  { type: "function", name: "creator", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "address" }] },
+  { type: "function", name: "donorCount", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "uint32" }] },
+  { type: "function", name: "launched", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "bool" }] },
+  { type: "function", name: "paidOut", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "bool" }] },
+  { type: "function", name: "myContribution", stateMutability: "view", inputs: [], outputs: [{ name: "", type: "uint256" }] },
   { type: "function", name: "description", stateMutability: "view", inputs: [],
     outputs: [{ name: "", type: "string" }] },
 ] as const;

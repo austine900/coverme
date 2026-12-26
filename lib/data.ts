@@ -12,7 +12,7 @@
 
 export type Category = "Medical" | "School" | "Community" | "Emergency" | "Funeral";
 
-export type MilestoneStatus = "released" | "verified" | "pending" | "locked";
+export type MilestoneStatus = "planned" | "pending" | "locked";
 
 export interface Milestone {
   title: string;
@@ -42,9 +42,8 @@ export interface Campaign {
   percent: number;
   donorCount: number;
   daysLeft: number;
-  verified: boolean;
   payoutTo: string;
-  refundPolicy: string;
+  payoutPolicy: string;
   milestones: Milestone[];
   /** Warm gradient stops for the campaign artwork (no fake photos). */
   art: { from: string; via: string; to: string; monogram: string };
@@ -62,23 +61,22 @@ export const DEMO_CAMPAIGNS: Campaign[] = [
     organizer: "Her brother, Tunde",
     story: [
       "Funke needs a surgery deposit before the hospital will schedule her operation. Her family has covered what they can; the rest has to come from people who care about her — near and far.",
-      "On CoverMe, her brother in London can give a large amount without the whole family knowing, and her coursemate can give a small amount without feeling small next to it. Nobody sees who gave what. Everybody can see the goal getting closer, and the escrow pays the hospital directly when each milestone is verified.",
+      "On CoverMe, her brother in London can give a large amount without the whole family knowing, and her coursemate can give a small amount without feeling small next to it. Nobody sees who gave what. Everybody can see the goal getting closer, and at the deadline the beneficiary is paid whatever was raised — goal met or not, no refunds, no approval gate. Milestones are the public spending plan.",
     ],
     goalLabel: "₦2,400,000",
     goalUsdt: 1600,
     percent: 72,
     donorCount: 214,
     daysLeft: 11,
-    verified: true,
     payoutTo: "Hospital account (direct-to-institution)",
-    refundPolicy: "If the goal is missed, donors choose at donate time: automatic refund, or release what was raised for treatment.",
+    payoutPolicy: "Beneficiary is paid whatever is raised at the deadline, goal met or not. No donor refunds.",
     milestones: [
       {
         title: "Hospital deposit",
         sharePct: 40,
         thresholdPct: 40,
-        status: "released",
-        detail: "Verifier approved the hospital invoice. Escrow paid the hospital directly — the organizer never held the money.",
+        status: "planned",
+        detail: "Spending plan (display only): hospital deposit. Payout is not gated on milestones.",
         proofHash: "0xdemo…a41f",
       },
       {
@@ -86,20 +84,19 @@ export const DEMO_CAMPAIGNS: Campaign[] = [
         sharePct: 40,
         thresholdPct: 80,
         status: "pending",
-        detail: "Unlocks at 80% of goal. Released to the hospital after the verifier checks the surgery bill.",
+        detail: "Spending plan: surgery + medication, shown for transparency only.",
       },
       {
         title: "Discharge + recovery",
         sharePct: 20,
         thresholdPct: 100,
         status: "locked",
-        detail: "Final tranche on discharge proof. Any remainder follows the refund policy donors chose.",
+        detail: "Spending plan: discharge + recovery.",
       },
     ],
     art: { from: "#0b5d48", via: "#12805f", to: "#e8a33d", monogram: "F" },
     updates: [
-      { when: "Demo update", text: "Milestone 1 verified and released to the hospital. Proof hash anchored onchain (demo)." },
-      { when: "Demo update", text: "Campaign verified: identity and hospital invoice checked privately by the verifier." },
+      { when: "Demo update", text: "Campaign live immediately — no approval gate. Milestones show the spending plan." },
     ],
   },
   {
@@ -119,28 +116,27 @@ export const DEMO_CAMPAIGNS: Campaign[] = [
     percent: 46,
     donorCount: 98,
     daysLeft: 19,
-    verified: true,
     payoutTo: "School bursary account (direct-to-institution)",
-    refundPolicy: "If the goal is missed by the deadline, donations are refunded automatically.",
+    payoutPolicy: "Beneficiary is paid whatever is raised at the deadline, goal met or not. No donor refunds.",
     milestones: [
       {
         title: "Tuition instalment",
         sharePct: 60,
         thresholdPct: 60,
         status: "pending",
-        detail: "Paid straight to the school bursary once 60% is reached and the fee invoice is verified.",
+        detail: "Spending plan: tuition instalment (display only).",
       },
       {
         title: "Exam + project fees",
         sharePct: 40,
         thresholdPct: 100,
         status: "locked",
-        detail: "Released on proof of registration for final exams.",
+        detail: "Spending plan: exam + project fees.",
       },
     ],
     art: { from: "#7a4a12", via: "#c97e22", to: "#0e7a5f", monogram: "C" },
     updates: [
-      { when: "Demo update", text: "School fee invoice verified privately. Public sees the badge, not the document." },
+      { when: "Demo update", text: "Live immediately — no approval. Deadline payout whatever is raised." },
     ],
   },
   {
@@ -153,35 +149,34 @@ export const DEMO_CAMPAIGNS: Campaign[] = [
     organizer: "Residents' association",
     story: [
       "Our street has shared one overloaded transformer for years. Every household contributes what it can — but on a public list, the landlord who gives a lot and the student who gives a little both end up exposed.",
-      "CoverMe keeps every contribution private, shows the street one honest number — how close we are — and releases funds to the supplier in verified stages.",
+      "CoverMe keeps every contribution private, shows the street one honest number — how close we are — and pays the beneficiary whatever is raised at the deadline; milestones show the spending plan.",
     ],
     goalLabel: "₦3,600,000",
     goalUsdt: 2400,
     percent: 31,
     donorCount: 167,
     daysLeft: 26,
-    verified: true,
-    payoutTo: "Equipment supplier, in verified stages",
-    refundPolicy: "If the goal is missed, every donor is refunded automatically. Community campaigns default to refund.",
+    payoutTo: "Residents association / supplier at deadline payout",
+    payoutPolicy: "Beneficiary is paid whatever is raised at the deadline, goal met or not. No donor refunds.",
     milestones: [
       {
         title: "Supplier deposit",
         sharePct: 50,
         thresholdPct: 50,
         status: "pending",
-        detail: "Released to the supplier against a verified pro-forma invoice.",
+        detail: "Spending plan: supplier deposit (display only).",
       },
       {
         title: "Installation + energising",
         sharePct: 50,
         thresholdPct: 100,
         status: "locked",
-        detail: "Released when installation photos and the utility sign-off are verified.",
+        detail: "Spending plan: installation + energising.",
       },
     ],
     art: { from: "#173f35", via: "#0e7a5f", to: "#f2c063", monogram: "T" },
     updates: [
-      { when: "Demo update", text: "Supplier quote verified. Milestone escrow armed at 50%." },
+      { when: "Demo update", text: "Live immediately — no approval gate." },
     ],
   },
 ];
