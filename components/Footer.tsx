@@ -17,7 +17,7 @@ export function Footer() {
           </p>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-cream/70">
             Private giving. Public proof. Private crowdfunding on BNB Chain via
-            Flap Pool Launch — anonymous participation, milestone escrow,
+            Flap Pool Launch — anonymous participation, deadline payout whatever raised (no refunds/no approval),
             verifiable by everyone. Zama FHE is a supporting privacy layer.
           </p>
         </div>

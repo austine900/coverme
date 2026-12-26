@@ -7,8 +7,9 @@ const PUBLIC = [
   "Goal, deadline and milestones",
   "Progress as a percentage",
   "Donor count (never amounts)",
-  "Verified badge + proof-of-spend hashes",
-  "Milestone released / locked status",
+  "Live immediately — no approval badge",
+  "Milestone spending plan (display only)",
+  "Deadline payout status",
 ];
 
 const HIDDEN = [
@@ -22,7 +23,7 @@ const HIDDEN = [
 const SELECTIVE = [
   "Organizer sees aggregate progress",
   "Donor holds a private receipt to share",
-  "Verifier sees evidence, privately",
+  "Beneficiary payout details beyond public story",
 ];
 
 /** The sees-vs-hidden panel: the whole product in one visual. */

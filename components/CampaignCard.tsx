@@ -19,7 +19,6 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
     setDonors(campaign.donorCount + overlay.extraDonors);
   }, [campaign.id, campaign.percent, campaign.donorCount]);
 
-  const released = campaign.milestones.filter((m) => m.status === "released").length;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-cream shadow-[0_10px_40px_-18px_rgb(22_33_28/0.35)] ring-1 ring-line transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_50px_-20px_rgb(11_93_72/0.45)]">
@@ -29,11 +28,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-2">
           <DemoBadge />
-          {campaign.verified && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-deep">
-              <BadgeCheck className="h-4 w-4" aria-hidden /> Verified need
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-deep"><BadgeCheck className="h-4 w-4" aria-hidden /> Live — no approval</span>
         </div>
         <h3 className="mt-3 font-display text-[1.45rem] font-semibold leading-snug">
           <Link href={`/campaign/${campaign.id}`} className="transition hover:text-emerald-deep">
@@ -69,7 +64,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
             {campaign.daysLeft} days left
           </span>
           <span>
-            {released}/{campaign.milestones.length} milestones released
+            {campaign.milestones.length} spending-plan milestones
           </span>
         </dl>
       </div>
