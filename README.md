@@ -16,13 +16,9 @@ No donor refunds.
 **Hackathon:** [BNB Chain Privacy Hackathon on HackQuest](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) ·
 **Flap docs:** [Pool Launch mechanism](https://docs.flap.sh/en/flap/v2/developers/pool-launch/basic-and-mechanism)
 
-## A look around
+![CoverMe landing page — private giving, public proof](docs/landing.png)
 
-| Landing | Campaign |
-|---|---|
-| ![CoverMe landing page](docs/landing.png) | ![A CoverMe campaign page](docs/campaign.png) |
-| **Your dashboard** | **Connect on mobile** |
-| ![CoverMe dashboard with your campaigns](docs/dashboard.png) | ![Wallet options on mobile](docs/mobile-wallet.png) |
+*The landing page: what CoverMe is, and the private-giving idea in one screen.*
 
 Onchain, on BSC testnet: the
 [factory](https://testnet.bscscan.com/address/0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C)
@@ -67,6 +63,21 @@ Inter via `next/font`.
 | `/privacy` | FHE explainer, privacy matrix, honest limits |
 | `/receipt/[id]` | Private donor receipt, selective share (share text never includes the amount) |
 
+Organizers manage everything from their own dashboard — the campaigns they
+created (view, edit, share, delete) and their contributions, read by
+connected wallet address, with demo campaigns kept separate and labelled.
+
+![CoverMe dashboard with your campaigns](docs/dashboard.png)
+
+*Your dashboard after connecting: your campaigns and contributions, not the
+demo set.*
+
+![A CoverMe campaign page with its donate panel](docs/campaign.png)
+
+*A campaign page: the story and public progress on one side, the private
+donate panel on the other — percentage and donor count are public, amounts
+never are.*
+
 ## Demo mode vs live mode (read this)
 
 - **Default (no env): demo mode.** The three campaigns are labelled DEMO
@@ -79,7 +90,14 @@ Inter via `next/font`.
   escrow contract on **BSC testnet (chain 97)** (see `.env.example`). The
   donate flow then:
   1. Connects the browser wallet and switches/adds BSC testnet
-     (`lib/wallet.tsx`, `window.ethereum`).
+     (`lib/wallet.tsx`, `window.ethereum`). On mobile, Connect opens a
+     wallet picker — MetaMask, Trust, OKX or Bitget — and deep-links into
+     that wallet's in-app browser, where CoverMe loads and asks to approve
+     the connection on BSC testnet.
+
+     ![Wallet options on mobile](docs/mobile-wallet.png)
+
+     *Connecting on mobile: pick a wallet and CoverMe opens inside it.*
   2. Encrypts the amount in-browser via the Zama relayer SDK
      (`lib/zama.ts` — documented code path).
   3. Calls `donate(campaignId, amountHandle, inputProof)`
