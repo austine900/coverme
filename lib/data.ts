@@ -48,6 +48,8 @@ export interface Campaign {
   /** Warm gradient stops for the campaign artwork (no fake photos). */
   art: { from: string; via: string; to: string; monogram: string };
   updates: { when: string; text: string }[];
+  source?: "demo" | "local";
+  organizerAddress?: string;
 }
 
 export const DEMO_CAMPAIGNS: Campaign[] = [

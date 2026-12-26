@@ -92,6 +92,8 @@ export interface LocalCampaign {
   id: string; title: string; category: string; beneficiary: string;
   goalLabel: string; days: number; organizerAddress: string;
   milestones: { title: string; sharePct: number }[]; createdAt: string;
+  story?: string; location?: string; goalNgn?: number;
+  payoutTo?: string; updatedAt?: string;
 }
 export function saveLocalCampaign(c: LocalCampaign) {
   const all = read<LocalCampaign[]>(CAMPAIGNS_KEY, []);
@@ -106,4 +108,43 @@ export function getReceiptsByAddress(address: string): Receipt[] {
   return Object.values(read<Record<string, Receipt>>(RECEIPTS_KEY, {}))
     .filter((r) => r.donorAddress?.toLowerCase() === a)
     .sort((x, y) => y.createdAt.localeCompare(x.createdAt));
+}
+
+export function getAllLocalCampaigns(): LocalCampaign[] {
+  return read<LocalCampaign[]>(CAMPAIGNS_KEY, [])
+    .slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+}
+export function getLocalCampaign(id: string): LocalCampaign | null {
+  return getAllLocalCampaigns().find((c)=>c.id===id) ?? null;
+}
+export function updateLocalCampaign(id: string, patch: Partial<LocalCampaign>): LocalCampaign | null {
+  const all = read<LocalCampaign[]>(CAMPAIGNS_KEY, []);
+  let updated: LocalCampaign | null = null;
+  const next = all.map((c)=>{ if(c.id!==id) return c; updated={...c,...patch,id:c.id,updatedAt:new Date().toISOString()}; return updated; });
+  if (updated) write(CAMPAIGNS_KEY, next);
+  return updated;
+}
+export function deleteLocalCampaign(id: string) {
+  write(CAMPAIGNS_KEY, read<LocalCampaign[]>(CAMPAIGNS_KEY, []).filter((c)=>c.id!==id));
+}
+import type { Campaign, Category } from "@/lib/data";
+export function localCampaignToCampaign(c: LocalCampaign): Campaign {
+  const daysLeft = Math.max(0, c.days - Math.floor((Date.now()-new Date(c.createdAt).getTime())/86400000));
+  let cum=0;
+  return {
+    id:c.id, onchainId:0, title:c.title,
+    category:(["Medical","School","Community","Emergency","Funeral"].includes(c.category)?c.category:"Community") as Category,
+    beneficiary:c.beneficiary, location:c.location||"Location not set",
+    organizer:`${c.organizerAddress.slice(0,6)}…${c.organizerAddress.slice(-4)}`,
+    organizerAddress:c.organizerAddress,
+    story:[c.story||"This campaign was created on CoverMe and is live immediately — no approval."],
+    goalLabel:c.goalLabel, goalUsdt:Math.max(1,Math.round((c.goalNgn||150000)/1500)),
+    percent:0, donorCount:0, daysLeft,
+    payoutTo:c.payoutTo||"Beneficiary at deadline payout",
+    payoutPolicy:"Beneficiary is paid whatever is raised at the deadline, goal met or not. No donor refunds.",
+    milestones:c.milestones.map((m)=>{cum+=m.sharePct;return{title:m.title,sharePct:m.sharePct,thresholdPct:cum,status:"planned" as const,detail:"Spending plan (display only): payout is not gated on milestones."};}),
+    art:{from:"#0b5d48",via:"#12805f",to:"#e8a33d",monogram:(c.beneficiary.trim()[0]||"C").toUpperCase()},
+    updates:[{when:"Live",text:"Campaign live immediately — no approval gate. Listed publicly on CoverMe in this browser."}],
+    source:"local",
+  };
 }
