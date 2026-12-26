@@ -13,20 +13,22 @@ import {
   Plus,
   Trash2,
   TriangleAlert,
-  UploadCloud,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CATEGORIES, type Category } from "@/lib/data";
 import { ProgressBar, Reveal } from "@/components/ui";
+import { useWallet } from "@/lib/wallet";
+import { saveLocalCampaign } from "@/lib/store";
 
 interface MilestoneDraft {
   title: string;
   sharePct: number;
 }
 
-const STEP_LABELS = ["The need", "Goal & milestones", "Beneficiary & evidence", "Preview"];
+const STEP_LABELS = ["The need", "Goal & spending plan", "Beneficiary & payout", "Preview"];
 
 export default function CreatePage() {
+  const wallet = useWallet();
   const reduce = useReducedMotion();
   const [step, setStep] = useState(0);
   const [submitted, setSubmitted] = useState(false);
@@ -48,8 +50,6 @@ export default function CreatePage() {
 
   const [payout, setPayout] = useState<"institution" | "beneficiary">("institution");
   const [institution, setInstitution] = useState("");
-  const [evidenceName, setEvidenceName] = useState<string | null>(null);
-  const [refundDefault, setRefundDefault] = useState<"refund" | "partial">("refund");
 
   const shareTotal = useMemo(
     () => milestones.reduce((sum, m) => sum + (Number(m.sharePct) || 0), 0),
@@ -95,29 +95,17 @@ export default function CreatePage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
         <BadgeCheck className="mx-auto h-16 w-16 text-emerald" aria-hidden />
-        <h1 className="mt-5 font-display text-5xl font-semibold">Submitted for verification</h1>
+        <h1 className="mt-5 font-display text-5xl font-semibold">Campaign live — no approval</h1>
         <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-ink-soft">
-          In the live flow, a verifier now checks your evidence privately and
-          your campaign lists with a Verified badge.{" "}
-          <strong className="text-ink">
-            In this build nothing was uploaded or saved
-          </strong>{" "}
-          — the wizard is a local demo until the contract and verifier backend
-          are connected.
+          Saved under your connected wallet and shown on your dashboard.
+          Beneficiary is paid whatever is raised at the deadline, goal met
+          or not. No donor refunds. <strong className="text-ink">Demo build:</strong>{" "}
+          campaign record is local to this browser; live Flap Launcher creation
+          is the redeploy step.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/campaigns" className="rounded-full bg-emerald px-6 py-3 font-semibold text-cream transition hover:bg-emerald-deep">
-            See demo campaigns
-          </Link>
-          <button
-            onClick={() => {
-              setSubmitted(false);
-              setStep(0);
-            }}
-            className="rounded-full bg-cream px-6 py-3 font-semibold ring-1 ring-line transition hover:bg-sand"
-          >
-            Start again
-          </button>
+          <Link href="/dashboard" className="rounded-full bg-emerald px-6 py-3 font-semibold text-cream transition hover:bg-emerald-deep">Open my dashboard</Link>
+          <Link href="/campaigns" className="rounded-full bg-cream px-6 py-3 font-semibold ring-1 ring-line transition hover:bg-sand">See demo campaigns</Link>
         </div>
       </div>
     );
@@ -127,7 +115,7 @@ export default function CreatePage() {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <Reveal>
         <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-emerald">
-          <FlaskConical className="h-4 w-4" aria-hidden /> Create · demo wizard (local only)
+          <FlaskConical className="h-4 w-4" aria-hidden /> Create · live immediately (local record)
         </p>
         <h1 className="mt-3 font-display text-5xl font-semibold leading-tight sm:text-6xl">
           Start a campaign that
@@ -135,8 +123,7 @@ export default function CreatePage() {
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
           Four short steps. Your documents stay private, your donors stay
-          private, and the money sits in milestone escrow — never with one
-          person.
+          private, campaign live immediately, beneficiary paid whatever is raised at deadline.
         </p>
       </Reveal>
 
@@ -211,7 +198,7 @@ export default function CreatePage() {
                     <textarea id="story" value={story} onChange={(e) => setStory(e.target.value)} rows={5} placeholder="What happened, what's needed, and what the money unlocks. You never have to publish documents or a diagnosis to ask for help." className={inputCls} />
                     <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-soft">
                       <EyeOff className="h-4 w-4 text-emerald" aria-hidden />
-                      Only what you write here is public. Evidence stays verifier-only.
+                      Only what you write here is public. No documents, no approval.
                     </p>
                   </div>
                 </div>
@@ -219,7 +206,7 @@ export default function CreatePage() {
 
               {step === 1 && (
                 <div className="space-y-5">
-                  <h2 className="font-display text-3xl font-semibold">Goal &amp; milestones</h2>
+                  <h2 className="font-display text-3xl font-semibold">Goal &amp; spending plan</h2>
                   <div className="grid gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="goal" className={labelCls}>Goal (₦, public)</label>
@@ -234,7 +221,7 @@ export default function CreatePage() {
                     </div>
                   </div>
                   <div>
-                    <span className={labelCls}>Milestone tranches — escrow releases each one on verified proof</span>
+                    <span className={labelCls}>Milestones — public spending plan, display only (never a payout gate)</span>
                     <div className="space-y-3">
                       {milestones.map((m, i) => (
                         <div key={i} className="flex items-center gap-2">
@@ -290,14 +277,14 @@ export default function CreatePage() {
 
               {step === 2 && (
                 <div className="space-y-5">
-                  <h2 className="font-display text-3xl font-semibold">Beneficiary &amp; evidence</h2>
+                  <h2 className="font-display text-3xl font-semibold">Beneficiary &amp; payout</h2>
                   <div>
-                    <span className={labelCls}>Where does escrow pay?</span>
+                    <span className={labelCls}>Who receives deadline payout?</span>
                     <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payout destination">
                       {(
                         [
-                          ["institution", "Direct to institution", "Hospital / school / supplier. Strongest anti-fraud option."],
-                          ["beneficiary", "To the beneficiary", "For needs with no institution to pay. Milestones still apply."],
+                          ["institution", "Direct to institution", "Hospital / school / supplier account."],
+                          ["beneficiary", "To the beneficiary", "Paid whatever is raised at deadline, goal met or not."],
                         ] as const
                       ).map(([value, label, desc]) => (
                         <button
@@ -323,51 +310,11 @@ export default function CreatePage() {
                       <input id="institution" value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="e.g. University College Hospital, Ibadan" className={inputCls} />
                     </div>
                   )}
-                  <div>
-                    <span className={labelCls}>Evidence for the verifier (never public)</span>
-                    <label className="flex cursor-pointer flex-col items-center gap-2 rounded-3xl border-2 border-dashed border-line bg-paper px-6 py-8 text-center transition hover:border-emerald/50 hover:bg-mint/40">
-                      <UploadCloud className="h-9 w-9 text-emerald" aria-hidden />
-                      <span className="font-semibold">
-                        {evidenceName ?? "Choose invoice / admission letter / fee bill"}
-                      </span>
-                      <span className="max-w-sm text-sm text-ink-soft">
-                        Demo: the file stays on your device — only its name is
-                        shown here. In the live flow it goes to the verifier
-                        only, and its hash is anchored onchain.
-                      </span>
-                      <input
-                        type="file"
-                        className="sr-only"
-                        onChange={(e) => setEvidenceName(e.target.files?.[0]?.name ?? null)}
-                        aria-label="Upload evidence (demo, stays on device)"
-                      />
-                    </label>
-                  </div>
-                  <div>
-                    <span className={labelCls}>If the goal is missed, default to…</span>
-                    <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Refund default">
-                      {(
-                        [
-                          ["refund", "Refund donors", "Donors can still opt to release their gift."],
-                          ["partial", "Release partial funds", "For urgent needs where partial money still helps."],
-                        ] as const
-                      ).map(([value, label, desc]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          role="radio"
-                          aria-checked={refundDefault === value}
-                          onClick={() => setRefundDefault(value)}
-                          className={`rounded-3xl p-5 text-left ring-1 transition ${
-                            refundDefault === value ? "bg-mint ring-2 ring-emerald" : "bg-paper ring-line hover:bg-sand"
-                          }`}
-                        >
-                          <span className="block font-display text-lg font-semibold">{label}</span>
-                          <span className="mt-1 block text-sm text-ink-soft">{desc}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <p className="rounded-2xl bg-paper p-4 text-sm leading-relaxed ring-1 ring-line">
+                    <strong>No approval, no refunds.</strong> Campaign goes live
+                    immediately. At deadline beneficiary receives whatever was
+                    raised: launch split if Flap floor met, direct payout if not.
+                  </p>
                 </div>
               )}
 
@@ -379,16 +326,16 @@ export default function CreatePage() {
                       <FileLock2 className="h-4 w-4" aria-hidden /> Before you submit
                     </p>
                     <ul className="mt-4 space-y-2.5 leading-relaxed text-cream/90">
-                      <li><strong className="text-cream">Public:</strong> title, story, goal, milestones, % progress, donor count, verified badge.</li>
-                      <li><strong className="text-cream">Hidden:</strong> donor amounts &amp; identities, exact total, your evidence documents.</li>
-                      <li><strong className="text-cream">Escrow:</strong> {milestones.length} tranches, paid {payout === "institution" ? `directly to ${institution || "the institution"}` : "to the beneficiary"} on verified proof.</li>
-                      <li><strong className="text-cream">If missed:</strong> {refundDefault === "refund" ? "donors refunded by default" : "partial funds released by default"}; each donor chooses for themselves.</li>
+                      <li><strong className="text-cream">Public:</strong> title, story, goal, spending-plan milestones, % progress, donor count.</li>
+                      <li><strong className="text-cream">Hidden:</strong> donor amounts &amp; identities in UI/events, exact total.</li>
+                      <li><strong className="text-cream">Payout:</strong> deadline, to {payout === "institution" ? institution || "the institution" : "the beneficiary"}, whatever was raised. Milestones display only.</li>
+                      <li><strong className="text-cream">If goal missed:</strong> beneficiary still paid all raised (launch if floor met, else direct). No donor refunds.</li>
                     </ul>
                   </div>
                   <p className="text-sm leading-relaxed text-ink-soft">
-                    Submitting sends the campaign to a verifier. It does not go
-                    live — and no money moves — until the need is verified.
-                    (Demo build: nothing leaves this browser.)
+                    Publish = live immediately, no approval. Connect wallet so
+                    campaign is saved under your address for your dashboard.
+                    (Demo build: record stays in this browser.)
                   </p>
                 </div>
               )}
@@ -425,10 +372,14 @@ export default function CreatePage() {
             ) : (
               <button
                 type="button"
-                onClick={() => setSubmitted(true)}
+                onClick={() => {
+                  if (!wallet.address) { wallet.openWalletModal(); setError("Connect wallet first so campaign saves under your address."); return; }
+                  saveLocalCampaign({ id: `local-${Date.now().toString(36)}`, title: title.trim(), category, beneficiary: beneficiary.trim(), goalLabel: `₦${goalNum.toLocaleString("en-NG")}`, days: Number(days) || 30, organizerAddress: wallet.address, milestones, createdAt: new Date().toISOString() });
+                  setSubmitted(true);
+                }}
                 className="inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3 font-semibold text-cream shadow-lg shadow-emerald/25 transition hover:bg-emerald-deep"
               >
-                <BadgeCheck className="h-5 w-5" aria-hidden /> Submit for verification (demo)
+                <BadgeCheck className="h-5 w-5" aria-hidden /> Publish live — no approval
               </button>
             )}
           </div>
