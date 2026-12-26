@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { HeartHandshake, Menu, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { useWallet } from "@/lib/wallet";
+import { WalletModal } from "@/components/WalletModal";
 import { shortAddress } from "@/lib/format";
 import { IS_FLAP_LIVE } from "@/lib/flap";
 
@@ -16,7 +17,7 @@ const LINKS = [
 ];
 
 export function WalletButton() {
-  const { address, connecting, connect, disconnect, onBscTestnet, error } = useWallet();
+  const { address, connecting, disconnect, onBscTestnet, openWalletModal } = useWallet();
   if (address) {
     return (
       <button
@@ -33,22 +34,17 @@ export function WalletButton() {
     );
   }
   return (
-    <span className="relative inline-flex flex-col items-end">
-    <button
-      onClick={() => void connect()}
-      disabled={connecting}
-      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-cream transition hover:bg-emerald-deep disabled:opacity-60 sm:px-4"
-    >
-      <Wallet className="h-4 w-4" aria-hidden />
-      {connecting ? "Connecting…" : "Connect wallet"}
-    </button>
-    {error && (
-      <span role="alert" className="absolute right-0 top-full z-50 mt-2 w-72 rounded-2xl bg-ink p-3 text-left text-xs leading-relaxed text-cream shadow-xl">
-        {error}{" "}
-        <a className="font-bold underline" href={`https://metamask.app.link/dapp/${typeof window!=="undefined"?window.location.host:"coverme-psi.vercel.app"}`}>Open in MetaMask</a>
-      </span>
-    )}
-    </span>
+    <>
+      <button
+        onClick={openWalletModal}
+        disabled={connecting}
+        className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-sm font-semibold text-cream transition hover:bg-emerald-deep disabled:opacity-60 sm:px-4"
+      >
+        <Wallet className="h-4 w-4" aria-hidden />
+        {connecting ? "Connecting…" : "Connect wallet"}
+      </button>
+      <WalletModal />
+    </>
   );
 }
 

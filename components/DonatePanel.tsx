@@ -130,6 +130,12 @@ export function DonatePanel({
       return;
     }
     setError(null);
+    if (IS_FLAP_LIVE && !wallet.address && !getProvider()) {
+      // Mobile browser with no injected wallet: show wallet options
+      // (MetaMask/Trust/OKX/Bitget deep links) instead of failing.
+      wallet.openWalletModal();
+      return;
+    }
     try {
       const r = IS_FLAP_LIVE ? await donateLive() : await donateDemo();
       saveReceipt(r);
