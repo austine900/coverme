@@ -25,8 +25,8 @@ import { DemoBadge, ProgressRing, Reveal } from "@/components/ui";
 const STEPS = [
   {
     icon: EyeOff,
-    title: "See a verified need — not a donor list",
-    body: "Funke's campaign shows a Verified badge, 72% progress and milestones. No amounts, no names, no exact total.",
+    title: "See a live campaign — not a donor list",
+    body: "Funke's campaign is live immediately — no approval. 72% progress, spending-plan milestones, no amounts/names/total.",
   },
   {
     icon: Lock,
@@ -35,8 +35,8 @@ const STEPS = [
   },
   {
     icon: Building2,
-    title: "Escrow pays the institution",
-    body: "Milestone 1 already released straight to the hospital after proof verification. The organizer never held the lump sum.",
+    title: "Beneficiary paid whatever is raised",
+    body: "At deadline: launch if Flap floor met (45% payout / 55% pool), else direct payout of all raised. No refunds, milestones display only.",
   },
   {
     icon: ReceiptText,
@@ -120,7 +120,7 @@ export default function DemoPage() {
             <div className="flex flex-wrap items-center gap-3">
               <DemoBadge />
               <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-deep">
-                <BadgeCheck className="h-4 w-4" aria-hidden /> Verified need
+                <BadgeCheck className="h-4 w-4" aria-hidden /> Live campaign
               </span>
               <span className="text-sm text-ink-soft">{campaign.location}</span>
             </div>
@@ -139,7 +139,7 @@ export default function DemoPage() {
             </div>
             {step >= 2 && (
               <div className="mt-8 border-t border-line pt-7">
-                <h3 className="mb-5 font-display text-2xl font-semibold">Milestone escrow</h3>
+                <h3 className="mb-5 font-display text-2xl font-semibold">Spending plan (milestones)</h3>
                 <MilestoneTimeline milestones={campaign.milestones} percent={percent} />
               </div>
             )}
