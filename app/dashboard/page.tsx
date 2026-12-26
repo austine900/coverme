@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, FlaskConical, HandCoins, Plus, ReceiptText, Users, Wallet } from "lucide-react";
+import { Clock, FlaskConical, HandCoins, Pencil, Plus, ReceiptText, Share2, Trash2, Users, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DEMO_CAMPAIGNS } from "@/lib/data";
-import { getLocalCampaignsByOrganizer, getReceiptsByAddress, type LocalCampaign, type Receipt } from "@/lib/store";
+import { deleteLocalCampaign, getLocalCampaignsByOrganizer, getReceiptsByAddress, updateLocalCampaign, type LocalCampaign, type Receipt } from "@/lib/store";
 import { useWallet } from "@/lib/wallet";
 import { FLAP_LAUNCHER, coverMeLauncherAbi } from "@/lib/flap";
 import { BSC_TESTNET } from "@/lib/abi";
@@ -23,6 +23,14 @@ export default function DashboardPage() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [chain, setChain] = useState<ChainState | null>(null);
   const [chainError, setChainError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<LocalCampaign | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  function refreshMine() { if (address) setMine(getLocalCampaignsByOrganizer(address)); }
+  async function shareCampaign(c: LocalCampaign) {
+    const url = `${window.location.origin}/campaign/${c.id}`;
+    try { if (navigator.share) { await navigator.share({ title: c.title, url }); return; } throw new Error("no share"); }
+    catch { try { await navigator.clipboard.writeText(url); setNotice("Campaign link copied — share it anywhere."); } catch { setNotice(url); } }
+  }
 
   useEffect(() => {
     if (!address) { setMine([]); setReceipts([]); return; }
@@ -85,6 +93,7 @@ export default function DashboardPage() {
 
       {address && (
         <>
+          {notice && <p role="status" className="mt-6 rounded-2xl bg-mint px-4 py-3 font-medium text-emerald-deep">{notice}</p>}
           <section aria-label="Your campaigns" className="mt-12">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-display text-3xl font-semibold">Your campaigns</h2>
@@ -109,6 +118,29 @@ export default function DashboardPage() {
                       {c.milestones.map((m) => <li key={m.title}>{m.sharePct}% — {m.title} <span className="text-xs">(spending plan, display only)</span></li>)}
                     </ul>
                     <p className="mt-4 text-sm font-medium">Deadline payout: beneficiary receives whatever is raised. No refunds.</p>
+                    <p className="mt-1 text-xs text-ink-soft">Listed publicly on the campaigns page (this browser, in this build).</p>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <Link href={`/campaign/${c.id}`} className="rounded-full bg-emerald px-4 py-2 text-sm font-semibold text-cream transition hover:bg-emerald-deep">View public page</Link>
+                      <button onClick={() => setEditing({ ...c })} className="inline-flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-sm font-semibold ring-1 ring-line transition hover:bg-sand"><Pencil className="h-4 w-4" aria-hidden /> Edit</button>
+                      <button onClick={() => shareCampaign(c)} className="inline-flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-sm font-semibold ring-1 ring-line transition hover:bg-sand"><Share2 className="h-4 w-4" aria-hidden /> Share</button>
+                      <button onClick={() => { if (window.confirm(`Delete "${c.title}"? This removes it from the public list and your dashboard on this device.`)) { deleteLocalCampaign(c.id); refreshMine(); setNotice("Campaign deleted."); } }} className="inline-flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 text-sm font-semibold text-red-700 ring-1 ring-line transition hover:bg-red-50"><Trash2 className="h-4 w-4" aria-hidden /> Delete</button>
+                    </div>
+                    {editing?.id === c.id && (
+                      <form className="mt-5 space-y-3 rounded-3xl bg-paper p-4 ring-1 ring-line" onSubmit={(e) => { e.preventDefault(); updateLocalCampaign(c.id, { title: editing.title.trim(), beneficiary: editing.beneficiary.trim(), goalLabel: editing.goalLabel.trim(), days: Number(editing.days) || c.days, story: editing.story, location: editing.location }); setEditing(null); refreshMine(); setNotice("Campaign updated — public page and list now show the changes."); }}>
+                        <label className="block text-sm font-semibold">Title<input value={editing.title} onChange={(e)=>setEditing({...editing,title:e.target.value})} className="mt-1 w-full rounded-2xl bg-cream px-3 py-2 ring-1 ring-line" /></label>
+                        <label className="block text-sm font-semibold">Beneficiary<input value={editing.beneficiary} onChange={(e)=>setEditing({...editing,beneficiary:e.target.value})} className="mt-1 w-full rounded-2xl bg-cream px-3 py-2 ring-1 ring-line" /></label>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className="block text-sm font-semibold">Goal label<input value={editing.goalLabel} onChange={(e)=>setEditing({...editing,goalLabel:e.target.value})} className="mt-1 w-full rounded-2xl bg-cream px-3 py-2 ring-1 ring-line" /></label>
+                          <label className="block text-sm font-semibold">Days<input inputMode="numeric" value={editing.days} onChange={(e)=>setEditing({...editing,days:Number(e.target.value.replace(/[^0-9]/g,""))||0})} className="mt-1 w-full rounded-2xl bg-cream px-3 py-2 ring-1 ring-line" /></label>
+                        </div>
+                        <label className="block text-sm font-semibold">Location<input value={editing.location ?? ""} onChange={(e)=>setEditing({...editing,location:e.target.value})} className="mt-1 w-full rounded-2xl bg-cream px-3 py-2 ring-1 ring-line" /></label>
+                        <label className="block text-sm font-semibold">Story<textarea rows={4} value={editing.story ?? ""} onChange={(e)=>setEditing({...editing,story:e.target.value})} className="mt-1 w-full rounded-2xl bg-cream px-3 py-2 ring-1 ring-line" /></label>
+                        <div className="flex gap-2">
+                          <button type="submit" className="rounded-full bg-emerald px-5 py-2.5 font-semibold text-cream">Save changes</button>
+                          <button type="button" onClick={()=>setEditing(null)} className="rounded-full bg-cream px-5 py-2.5 font-semibold ring-1 ring-line">Cancel</button>
+                        </div>
+                      </form>
+                    )}
                   </article>
                 ))}
                 {isLiveCreator && chain && (
@@ -178,7 +210,7 @@ export default function DashboardPage() {
           <h2 className="font-display text-3xl font-semibold">Demo campaigns</h2>
           <DemoBadge />
         </div>
-        <p className="mt-2 max-w-2xl text-ink-soft">Labelled examples for judging — not yours, not real people, never real money. Shown separately from your dashboard above.</p>
+        <p className="mt-2 max-w-2xl text-ink-soft">Labelled examples — not yours, not real people, never real money. Shown separately from your dashboard above.</p>
         <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {DEMO_CAMPAIGNS.map((c) => <CampaignCard key={c.id} campaign={c} />)}
         </div>
