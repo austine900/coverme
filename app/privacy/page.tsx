@@ -11,19 +11,19 @@ import {
 import { SeesVsHidden } from "@/components/SeesVsHidden";
 import { Reveal } from "@/components/ui";
 
-const MATRIX: [string, string, string, string, string][] = [
-  // data, public, organizer, donor (own), verifier
-  ["Donor identity", "Only if opted in", "No (default)", "Yes", "Only on dispute"],
-  ["Donation amount in UI / events", "Never", "Aggregate only", "Yes", "Aggregate / dispute"],
-  ["Donation amount (Zama supporting rail)", "Never", "Aggregate only", "Yes", "Aggregate / dispute"],
-  ["Contribution tx value (Flap BNB rail)", "Visible on explorer — honest limit", "Aggregate", "Yes", "Aggregate"],
-  ["Support token / pool", "Yes, after launch", "Yes", "Claim share", "Yes"],
-  ["Total raised", "% only", "Exact (decrypt)", "—", "Exact"],
-  ["Goal & milestones", "Yes", "Yes", "Yes", "Yes"],
-  ["Beneficiary identity", "First name / category", "Yes", "—", "Full"],
-  ["Medical / school docs", "Never", "Yes", "Never", "Yes (private)"],
-  ["Proof of spend", "Badge + hash", "Yes", "Summary", "Full"],
-  ["Refund status", "Count", "Aggregate", "Own", "Exact"],
+const MATRIX: [string, string, string, string][] = [
+  // data, public, organizer, donor (own) — no verifier/approval role
+  ["Donor identity", "Only if opted in", "No (default)", "Yes"],
+  ["Donation amount in UI / events", "Never", "Aggregate only", "Yes"],
+  ["Donation amount (Zama supporting rail)", "Never", "Aggregate only", "Yes"],
+  ["Contribution tx value (Flap BNB rail)", "Visible on explorer — honest limit", "Aggregate", "Yes"],
+  ["Support token / pool", "Yes, after launch", "Yes", "Claim share"],
+  ["Total raised", "% only", "Exact (decrypt)", "—"],
+  ["Goal & milestones", "Yes", "Yes", "Yes"],
+  ["Beneficiary identity", "First name / category", "Yes", "—"],
+  ["Medical / school docs", "Never", "Yes", "Never"],
+  ["Proof of spend", "Badge + hash", "Yes", "Summary"],
+  ["Payout status", "Paid / pending", "Yes", "Receipt"],
 ];
 
 const FLOW = [
@@ -34,18 +34,18 @@ const FLOW = [
   },
   {
     icon: Calculator,
-    title: "Launch, escrow, pool",
-    body: "At target the Launcher launches a support token: 45% milestone escrow, 55% pool seed, donors claim support tokens pro-rata. Missed goal means refund. Zama FHE is the supporting amount-privacy layer for escrow totals.",
+    title: "Launch or direct payout",
+    body: "Campaign live immediately, no approval. At target (or deadline settle if floor met) Launcher launches support token: 45% beneficiary payout, 55% pool seed, donors claim support pro-rata. Below floor at deadline: everything raised paid directly to beneficiary. No refunds either way.",
   },
   {
     icon: Eye,
     title: "Public proof only",
-    body: "Progress percentage, donor count, milestones and proof-of-spend hashes are public. Individual amounts never appear in the UI.",
+    body: "Progress %, donor count and milestone spending plan are public. Milestones display only — never a payout gate. Individual amounts never in UI.",
   },
   {
     icon: KeyRound,
     title: "Selective disclosure",
-    body: "The organizer can decrypt their exact aggregate. A donor's private receipt proves their gift to whomever they choose. The verifier sees evidence privately.",
+    body: "Organizer aggregate (Zama rail) / donor private receipt, shared only by choice. No verifier sees documents; no approval gate.",
   },
 ];
 
@@ -55,8 +55,8 @@ const LIMITS = [
     body: "On the Flap BNB rail, tx value, address and timing are visible on the explorer. CoverMe hides amounts in UI/events and does not claim anonymity against chain analysis.",
   },
   {
-    title: "Verifier trust remains",
-    body: "A human (MVP) checks evidence before listing and before each release. Escrow, direct-to-institution payout and proof hashes shrink that trust; they don't remove it. Roadmap: institution attestation and verifier reputation.",
+    title: "No approval means organizer trust",
+    body: "Campaigns go live immediately with no verifier. Donors must judge the organizer/beneficiary themselves; deadline payout whatever raised, no refunds. Spending-plan milestones are transparency, not a gate.",
   },
   {
     title: "Testnet, demo data",
@@ -68,7 +68,7 @@ const LIMITS = [
   },
   {
     title: "Supporting layer status",
-    body: "Zama FHE escrow is supporting tech with its own tests; the live Flap rail does not depend on the Zama relayer. We label which rail a claim belongs to.",
+    body: "Zama FHE payout escrow is supporting tech with its own tests; the live Flap rail does not depend on the Zama relayer. We label which rail a claim belongs to.",
   },
 ];
 
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
         </h1>
         <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft">
           CoverMe campaigns are Flap Pool Launch Launchers: private fundraising
-          with anonymous participation on BNB Chain, milestone escrow and a
+          with anonymous participation on BNB Chain, beneficiary payout and a
           support-token launch at target. Zama FHE is a supporting
           amount-privacy layer. This page explains exactly
           what is public, what is hidden, and where the honest limits are.
@@ -119,11 +119,11 @@ export default function PrivacyPage() {
         <div className="overflow-x-auto rounded-[1.75rem] bg-cream ring-1 ring-line">
           <table className="w-full min-w-[720px] text-left text-[15px]">
             <caption className="sr-only">
-              Who can see what on CoverMe: public, organizer, donor, verifier
+              Who can see what: public, organizer, donor
             </caption>
             <thead>
               <tr className="border-b border-line bg-sand/70">
-                {["Data", "Public", "Organizer", "Donor (own)", "Verifier"].map((h) => (
+                {["Data", "Public", "Organizer", "Donor (own)"].map((h) => (
                   <th key={h} scope="col" className="px-5 py-4 font-display text-lg font-semibold">
                     {h}
                   </th>
@@ -183,8 +183,8 @@ export default function PrivacyPage() {
             <article className="flex h-full flex-col justify-center rounded-[1.75rem] bg-ink p-7 text-cream">
               <h3 className="font-display text-2xl font-semibold">See it, don&apos;t just read it</h3>
               <p className="mt-2 leading-relaxed text-cream/80">
-                The 60-second judge demo walks the whole loop — verified need,
-                private donation, milestone release, private receipt — with
+                The 60-second judge demo walks the whole loop — live campaign,
+                private donation, deadline payout, private receipt — with
                 labelled demo data.
               </p>
               <Link
