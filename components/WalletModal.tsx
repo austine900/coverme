@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, Loader2, Wallet, X } from "lucide-react";
-import { useWallet, walletDeepLink, WALLET_CONNECT_PROJECT_ID, type WalletKind } from "@/lib/wallet";
+import { useWallet, walletDeepLink, type WalletKind } from "@/lib/wallet";
 
 const OPTIONS: { kind: Exclude<WalletKind, "injected">; name: string; hint: string }[] = [
   { kind: "metamask", name: "MetaMask", hint: "Opens the MetaMask app, then CoverMe inside it" },
@@ -89,17 +89,6 @@ export function WalletModal() {
               {connecting ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <ChevronRight className="h-5 w-5 text-ink-soft" aria-hidden />}
             </button>
           ))}
-          <div className="flex w-full items-center gap-3 rounded-2xl bg-paper px-4 py-3.5 text-left opacity-60 ring-1 ring-line" aria-disabled="true">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sand font-display text-sm font-bold">W</span>
-            <span className="flex-1">
-              <span className="block font-semibold">WalletConnect</span>
-              <span className="block text-xs text-ink-soft">
-                {WALLET_CONNECT_PROJECT_ID
-                  ? "Project ID set, connector not bundled in this build"
-                  : "Needs a free Reown project ID — not configured yet"}
-              </span>
-            </span>
-          </div>
         </div>
 
         {error && <p role="alert" className="mt-4 rounded-2xl bg-amber-soft px-4 py-3 text-sm font-medium text-[#7a4a12]">{error}</p>}

@@ -53,7 +53,6 @@ export function DonatePanel({
   const [display, setDisplay] = useState<Display>("anonymous");
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [refundIfMissed, setRefundIfMissed] = useState(true);
   const [phase, setPhase] = useState<Phase>("form");
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -94,7 +93,7 @@ export function DonatePanel({
       amountUsdt: amountNum, unit: "tBNB", display,
       displayName: display !== "anonymous" ? name.trim() || undefined : undefined,
       message: display === "message" ? message.trim() || undefined : undefined,
-      refundIfMissed, mode: "live", txHash, createdAt: new Date().toISOString() };
+      donorAddress: donor, mode: "live", txHash, createdAt: new Date().toISOString() };
   }
 
   async function donateDemo(): Promise<Receipt> {
@@ -116,7 +115,7 @@ export function DonatePanel({
       display,
       displayName: display !== "anonymous" ? name.trim() || undefined : undefined,
       message: display === "message" ? message.trim() || undefined : undefined,
-      refundIfMissed,
+      donorAddress: wallet.address ?? undefined,
       mode: "demo",
       createdAt: new Date().toISOString(),
     };
@@ -299,20 +298,10 @@ export function DonatePanel({
               )}
             </fieldset>
 
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-paper p-4 ring-1 ring-line">
-              <input
-                type="checkbox"
-                checked={refundIfMissed}
-                onChange={(e) => setRefundIfMissed(e.target.checked)}
-                className="mt-0.5 h-5 w-5 accent-[#0e7a5f]"
-              />
-              <span className="text-sm leading-relaxed">
-                <strong>Refund me if the goal is missed.</strong>
-                <span className="block text-ink-soft">
-                  Uncheck to release your gift anyway (some medical campaigns need partial funds).
-                </span>
-              </span>
-            </label>
+            <p className="rounded-2xl bg-paper p-4 text-sm leading-relaxed ring-1 ring-line">
+              <strong>Beneficiary keeps what is raised.</strong>
+              <span className="block text-ink-soft">At the deadline they are paid whatever was raised, goal met or not. No donor refunds, no approval gate.</span>
+            </p>
 
             {/* Privacy preview */}
             <div className="grid gap-2 rounded-3xl bg-ink p-5 text-cream sm:grid-cols-2" aria-label="Privacy preview">
@@ -356,7 +345,7 @@ export function DonatePanel({
                       : "Preparing receipt (simulation)…"
                     : IS_FLAP_LIVE
                       ? "Confirm in your wallet…"
-                      : "Placing into milestone escrow (simulation)…"}
+                      : "Recording contribution (simulation)…"}
                 </>
               ) : (
                 <>
@@ -366,7 +355,7 @@ export function DonatePanel({
               )}
             </button>
             <p className="text-center text-xs leading-relaxed text-ink-soft">
-              {campaign.refundPolicy}
+              {campaign.payoutPolicy}
             </p>
           </motion.form>
         )}
