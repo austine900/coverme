@@ -38,10 +38,10 @@ contract CoverMeLauncherFactory is ILauncherFactory {
         schema.fields[1] = FieldDescriptor("symbol", "string", "Support token symbol", 0);
         schema.fields[2] = FieldDescriptor("meta", "metadata", "Token details", 0);
         schema.fields[3] = FieldDescriptor("beneficiary", "address", "Beneficiary wallet (hospital/school/person)", 0);
-        schema.fields[4] = FieldDescriptor("verifier", "address", "Verifier wallet", 0);
-        schema.fields[5] = FieldDescriptor("targetRaise", "amount:BNB", "Raise target", 18);
-        schema.fields[6] = FieldDescriptor("deadline", "time", "Deadline", 0);
-        schema.fields[7] = FieldDescriptor("poolBps", "uint16", "Share of raise seeding Flap pool (bps)", 0);
+        schema.fields[4] = FieldDescriptor("targetRaise", "amount:BNB", "Raise target (beneficiary paid whatever is raised; no refund, no approval)", 18);
+        schema.fields[5] = FieldDescriptor("deadline", "time", "Deadline (settle pays beneficiary)", 0);
+        schema.fields[6] = FieldDescriptor("poolBps", "uint16", "Share of raise seeding Flap pool (bps, default 5500)", 0);
+        schema.fields[7] = FieldDescriptor("poolTokenBps", "uint16", "Share of supply into pool (bps, default 9000)", 0);
     }
 
     function upgradeVaultImplementation(address) external pure override {
