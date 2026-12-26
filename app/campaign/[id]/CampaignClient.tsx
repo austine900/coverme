@@ -54,7 +54,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
   }
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-    `${campaign.title} — you can give privately, nobody sees your amount. (Demo campaign)`,
+    `${campaign.title} — you can give privately, nobody sees your amount.${campaign.source === "local" ? "" : " (Demo campaign)"}`,
   )}`;
 
   return (
@@ -71,9 +71,10 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
           <Reveal>
             <div className="relative overflow-hidden rounded-[2rem] shadow-[0_24px_60px_-28px_rgb(11_93_72/0.55)] ring-1 ring-line">
               <CampaignArt campaign={campaign} className="h-64 sm:h-80" />
+              {campaign.source !== "local" && (
               <div className="absolute left-5 top-5">
                 <DemoBadge className="shadow-md" />
-              </div>
+              </div>)}
             </div>
           </Reveal>
 
@@ -90,11 +91,17 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
             <h1 className="mt-4 font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
               {campaign.title}
             </h1>
+            {campaign.source === "local" ? (
+            <p className="mt-3 rounded-2xl bg-mint px-4 py-3 text-sm font-medium text-emerald-deep">
+              Community campaign, live immediately with no approval. In this
+              build it is stored in this browser and listed publicly here on
+              this device; the donate panel is live on BSC testnet.
+            </p>) : (
             <p className="mt-3 rounded-2xl bg-amber-soft/70 px-4 py-3 text-sm font-medium text-[#7a4a12]">
-              Demo campaign story: seeded example for judging, not a real
+              Demo campaign story: seeded example, not a real
               person and never real money. The donate panel is live on BSC
               testnet — contributions send test tBNB to the Flap Launcher.
-            </p>
+            </p>)}
             {campaign.story.map((para) => (
               <p key={para.slice(0, 32)} className="mt-5 text-lg leading-relaxed text-ink-soft">
                 {para}
