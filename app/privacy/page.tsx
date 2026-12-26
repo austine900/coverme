@@ -14,7 +14,8 @@ import { Reveal } from "@/components/ui";
 const MATRIX: [string, string, string, string, string][] = [
   // data, public, organizer, donor (own), verifier
   ["Donor identity", "Only if opted in", "No (default)", "Yes", "Only on dispute"],
-  ["Donation amount (Zama rail)", "Never", "Aggregate only", "Yes", "Aggregate / dispute"],
+  ["Donation amount in UI / events", "Never", "Aggregate only", "Yes", "Aggregate / dispute"],
+  ["Donation amount (Zama supporting rail)", "Never", "Aggregate only", "Yes", "Aggregate / dispute"],
   ["Contribution tx value (Flap BNB rail)", "Visible on explorer — honest limit", "Aggregate", "Yes", "Aggregate"],
   ["Support token / pool", "Yes, after launch", "Yes", "Claim share", "Yes"],
   ["Total raised", "% only", "Exact (decrypt)", "—", "Exact"],
@@ -28,18 +29,18 @@ const MATRIX: [string, string, string, string, string][] = [
 const FLOW = [
   {
     icon: Lock,
-    title: "Encrypt in the browser",
-    body: "The donor's amount is encrypted with Zama FHE before anything leaves their device, bound to the contract and their address. Plaintext never touches a server or the chain.",
+    title: "Anonymous participation (Flap)",
+    body: "Each campaign is a Flap Pool Launch Launcher. Donors contribute with a commitment receipt — no amount in the campaign UI or contract events, no donor list, no leaderboard.",
   },
   {
     icon: Calculator,
-    title: "Compute on ciphertext",
-    body: "The escrow contract FHE-adds the encrypted donation to the encrypted campaign total and checks milestone thresholds on ciphertext. Math happens without decryption.",
+    title: "Launch, escrow, pool",
+    body: "At target the Launcher launches a support token: 45% milestone escrow, 55% pool seed, donors claim support tokens pro-rata. Missed goal means refund. Zama FHE is the supporting amount-privacy layer for escrow totals.",
   },
   {
     icon: Eye,
-    title: "Decrypt only the public facts",
-    body: "Progress percentage and donor count are revealed for display. The exact total and every individual amount stay encrypted.",
+    title: "Public proof only",
+    body: "Progress percentage, donor count, milestones and proof-of-spend hashes are public. Individual amounts never appear in the UI.",
   },
   {
     icon: KeyRound,
@@ -51,7 +52,7 @@ const FLOW = [
 const LIMITS = [
   {
     title: "Addresses and timing are public",
-    body: "FHE hides amounts, not metadata. Anyone can see that an address transacted with the contract at a time, as on any blockchain. CoverMe does not claim anonymity against chain analysis.",
+    body: "On the Flap BNB rail, tx value, address and timing are visible on the explorer. CoverMe hides amounts in UI/events and does not claim anonymity against chain analysis.",
   },
   {
     title: "Verifier trust remains",
@@ -59,15 +60,15 @@ const LIMITS = [
   },
   {
     title: "Testnet, demo data",
-    body: "This build targets BSC testnet with labelled demo campaigns. No real money, no mainnet claims. When no contract is configured, donations are local simulations and the UI says so.",
+    body: "BSC testnet with labelled demo campaign stories. Flap factory + demo Launcher are live on testnet; contributions are test tBNB, no real money, no mainnet claims.",
   },
   {
     title: "No card or bank on-ramp yet",
     body: "Donors need stablecoins in the MVP. That's real friction versus a bank transfer, and the biggest adoption gap to close after the hackathon.",
   },
   {
-    title: "Relayer latency and FHE UX",
-    body: "Encryption and decryption go through Zama's relayer and gateway; they can be slower than a plain transfer. The UI shows each step rather than pretending it's instant.",
+    title: "Supporting layer status",
+    body: "Zama FHE escrow is supporting tech with its own tests; the live Flap rail does not depend on the Zama relayer. We label which rail a claim belongs to.",
   },
 ];
 
@@ -81,9 +82,10 @@ export default function PrivacyPage() {
           <span className="block italic text-emerald-deep">It never sees the people.</span>
         </h1>
         <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft">
-          CoverMe is a Flap Pool Launch Launcher (private fundraising, anonymous participation) with Zama FHE as the amount-privacy layer on BNB Chain:
-          donations are encrypted, added together, and checked against
-          milestones — all while still encrypted. This page explains exactly
+          CoverMe campaigns are Flap Pool Launch Launchers: private fundraising
+          with anonymous participation on BNB Chain, milestone escrow and a
+          support-token launch at target. Zama FHE is a supporting
+          amount-privacy layer. This page explains exactly
           what is public, what is hidden, and where the honest limits are.
         </p>
       </Reveal>
