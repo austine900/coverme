@@ -1,0 +1,38 @@
+{
+  "chainId": 97,
+  "wallet": "0xf502eeE4AC6412907cb3ddAd28F1f775777913A8",
+  "portal": "0x000042108465206185A077Edc3F3fd2b49060000",
+  "targetBnb": "2.8",
+  "contributeBnb": "0.05",
+  "poolBps": 5500,
+  "poolTokenBps": 9000,
+  "steps": [
+    {
+      "name": "deployFactory",
+      "tx": "0x8bc259bd587dab4450a383ef51666f159bb806c774c43cbfe5c80dd9dd57468e",
+      "block": 150697852,
+      "gasUsed": "3600433",
+      "status": 1
+    },
+    {
+      "name": "portal.newLauncher",
+      "tx": "0xb2235f102ad7708105040159eb7c6e78adfa17176a82fdd05116b6b75fec28eb",
+      "block": 150697877,
+      "gasUsed": "2235336",
+      "status": 1
+    },
+    {
+      "name": "contribute",
+      "tx": "0xcf82332c20b3e3c63b20ec5836318541bfadd2100ca40a50c2d7210f5af430bc",
+      "block": 150697881,
+      "gasUsed": "117124",
+      "status": 1
+    }
+  ],
+  "factory": "0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C",
+  "predictedToken": "0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777",
+  "salt": "0xf9844383ccf1696d39eea7045ce40c9c2bb80708b04338f41c423b2bcca1e9d9",
+  "launcher": "0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8",
+  "launched": false,
+  "launchSkipped": "partial proof: contributed 0.05 of 2.8 tBNB target; launch after accumulation clears creation floor"
+}
