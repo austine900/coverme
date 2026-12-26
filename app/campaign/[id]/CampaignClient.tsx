@@ -14,7 +14,8 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Campaign } from "@/lib/data";
-import { BSC_TESTNET, CONTRACT_ADDRESS, IS_LIVE_CONTRACT } from "@/lib/abi";
+import { BSC_TESTNET } from "@/lib/abi";
+import { FLAP_LAUNCHER, IS_FLAP_LIVE } from "@/lib/flap";
 import { getOverlay } from "@/lib/store";
 import { DonatePanel } from "@/components/DonatePanel";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
@@ -94,9 +95,9 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
               {campaign.title}
             </h1>
             <p className="mt-3 rounded-2xl bg-amber-soft/70 px-4 py-3 text-sm font-medium text-[#7a4a12]">
-              Demo campaign: seeded example for judging. Not a real person, not
-              real money, donations here are simulations unless a testnet
-              contract is configured.
+              Demo campaign story: seeded example for judging, not a real
+              person and never real money. The donate panel is live on BSC
+              testnet — contributions send test tBNB to the Flap Launcher.
             </p>
             {campaign.story.map((para) => (
               <p key={para.slice(0, 32)} className="mt-5 text-lg leading-relaxed text-ink-soft">
@@ -148,8 +149,8 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
                 </dl>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                The exact total is encrypted. Everyone sees the percentage;
-                only the organizer can decrypt the aggregate.
+                Amounts never appear in the UI or donor list. Everyone
+                sees the percentage and milestones; participation is anonymous.
               </p>
               <dl className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
                 <div className="flex gap-2.5">
@@ -181,14 +182,14 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
                 >
                   Share on WhatsApp
                 </a>
-                {IS_LIVE_CONTRACT && (
+                {IS_FLAP_LIVE && (
                   <a
-                    href={`${BSC_TESTNET.explorer}/address/${CONTRACT_ADDRESS}`}
+                    href={`${BSC_TESTNET.explorer}/address/${FLAP_LAUNCHER}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-sm font-semibold ring-1 ring-line transition hover:bg-sand"
                   >
-                    Contract on BSCScan <ExternalLink className="h-4 w-4" aria-hidden />
+                    Flap Launcher on BSCScan <ExternalLink className="h-4 w-4" aria-hidden />
                   </a>
                 )}
               </div>
