@@ -11,6 +11,27 @@ At the deadline the beneficiary is paid whatever was raised, goal met or
 not: launch split if the Flap creation floor is met, direct payout if not.
 No donor refunds.
 
+**Try it:** [coverme-psi.vercel.app](https://coverme-psi.vercel.app) ·
+**Code:** [github.com/austine900/coverme](https://github.com/austine900/coverme) ·
+**Hackathon:** [BNB Chain Privacy Hackathon on HackQuest](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) ·
+**Flap docs:** [Pool Launch mechanism](https://docs.flap.sh/en/flap/v2/developers/pool-launch/basic-and-mechanism)
+
+## A look around
+
+| Landing | Campaign |
+|---|---|
+| ![CoverMe landing page](docs/landing.png) | ![A CoverMe campaign page](docs/campaign.png) |
+| **Your dashboard** | **Connect on mobile** |
+| ![CoverMe dashboard with your campaigns](docs/dashboard.png) | ![Wallet options on mobile](docs/mobile-wallet.png) |
+
+Onchain, on BSC testnet: the
+[factory](https://testnet.bscscan.com/address/0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C)
+and the first
+[Launcher](https://testnet.bscscan.com/address/0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8)
+are public on BscScan — transaction links are in
+[Live BSC testnet proof](#live-bsc-testnet-proof-2026-12-26) below.
+
+
 This repo contains the **frontend** (Next.js, repo root) and the
 **contracts** (`contracts/`): Flap Launcher/factory in
 `contracts/contracts/flap/`, Zama FHE escrow in `contracts/contracts/CoverMe.sol`,
@@ -38,11 +59,11 @@ Inter via `next/font`.
 | Route | What it is |
 |---|---|
 | `/` | Landing: hero, pain, how it works (live immediately, deadline payout), sees-vs-hidden, spending-plan milestones, demo campaigns, why BNB/Flap, FAQ |
-| `/campaigns` | Explore with search + category filter. Cards show % / donor count / milestones only |
+| `/campaigns` | Explore with search + category filter. Campaigns you create are listed here publicly right away (stored in this browser in this build); seeded examples are labelled demos. Cards show % / donor count / milestones only |
 | `/campaign/[id]` | Story, live badge, % ring, spending-plan timeline, sees-vs-hidden, share, donate panel (no-refund policy stated) |
 | `/create` | 4-step wizard: need → goal & spending plan → beneficiary/payout → preview. Publish = live immediately, saved under connected wallet (local record) |
-| `/dashboard` | Connected wallet: your campaigns + contributions by address (empty states), live Launcher chain state; demo campaigns separate + labelled below |
-| `/demo` | Judge mode: 60-second guided loop, no wallet needed |
+| `/dashboard` | Connected wallet: your campaigns (view / edit / share / delete) + contributions by address, live Launcher chain state; demo campaigns separate + labelled below |
+| `/demo` | 60-second guided loop, no wallet needed |
 | `/privacy` | FHE explainer, privacy matrix, honest limits |
 | `/receipt/[id]` | Private donor receipt, selective share (share text never includes the amount) |
 
