@@ -27,7 +27,7 @@ export function CampaignCard({ campaign }: { campaign: Campaign }) {
       </Link>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-2">
-          <DemoBadge />
+          {campaign.source === "local" ? <span className="inline-flex items-center rounded-full bg-mint px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-emerald-deep ring-1 ring-emerald/25">Community campaign</span> : <DemoBadge />}
           <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-deep"><BadgeCheck className="h-4 w-4" aria-hidden /> Live — no approval</span>
         </div>
         <h3 className="mt-3 font-display text-[1.45rem] font-semibold leading-snug">
