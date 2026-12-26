@@ -5,10 +5,11 @@ Hackathon (**Flap track** — Privacy-Powered Token Launches). Each campaign
 is a Flap Pool Launch Launcher; Zama FHE escrow is the supporting
 amount-privacy layer, labelled as such. Donors give without exposing amount or
 identity. Recipients raise without exposing the exact total or their
-documents. Everyone can verify goal progress (%), donor count, milestones
-and proof of spend. Funds sit in milestone escrow and pay the institution
-(hospital/school/supplier) directly where possible; donors choose
-refund-if-missed at donate time.
+documents. Campaigns go live immediately — no approval, no verifier.
+Milestones are a public spending plan (display only, never a payout gate).
+At the deadline the beneficiary is paid whatever was raised, goal met or
+not: launch split if the Flap creation floor is met, direct payout if not.
+No donor refunds.
 
 This repo contains the **frontend** (Next.js, repo root) and the
 **contracts** (`contracts/`): Flap Launcher/factory in
@@ -36,11 +37,11 @@ Inter via `next/font`.
 
 | Route | What it is |
 |---|---|
-| `/` | Landing: hero with interactive encrypt-your-donation card (slider → amount ciphers, public % moves), pain, how it works, sees-vs-hidden, milestone escrow, demo campaigns, why BNB/Flap, FAQ |
+| `/` | Landing: hero, pain, how it works (live immediately, deadline payout), sees-vs-hidden, spending-plan milestones, demo campaigns, why BNB/Flap, FAQ |
 | `/campaigns` | Explore with search + category filter. Cards show % / donor count / milestones only |
-| `/campaign/[id]` | Story, verified badge, animated % ring, milestone timeline, sees-vs-hidden, share (incl. WhatsApp), donate panel with privacy preview |
-| `/create` | 4-step wizard: need → goal & milestone builder (shares must total 100%) → beneficiary/evidence → preview + privacy check. Local state only |
-| `/dashboard` | Organizer view (selective-decrypt exact aggregate, milestone release request) + verifier queue (approve/reject). Demo data, labelled |
+| `/campaign/[id]` | Story, live badge, % ring, spending-plan timeline, sees-vs-hidden, share, donate panel (no-refund policy stated) |
+| `/create` | 4-step wizard: need → goal & spending plan → beneficiary/payout → preview. Publish = live immediately, saved under connected wallet (local record) |
+| `/dashboard` | Connected wallet: your campaigns + contributions by address (empty states), live Launcher chain state; demo campaigns separate + labelled below |
 | `/demo` | Judge mode: 60-second guided loop, no wallet needed |
 | `/privacy` | FHE explainer, privacy matrix, honest limits |
 | `/receipt/[id]` | Private donor receipt, selective share (share text never includes the amount) |
@@ -89,16 +90,16 @@ Inter via `next/font`.
 
 - **Addresses and timing are public onchain.** FHE hides amounts, not
   metadata. CoverMe does not claim anonymity against chain analysis.
-- **Verifier trust remains.** A named verifier checks evidence privately
-  (MVP); escrow + direct-to-institution payout + proof hashes reduce that
-  trust, they don't eliminate it. Roadmap: institution attestation.
+- **No approval = organizer trust.** Campaigns live immediately, no
+  verifier; deadline payout whatever raised, no refunds. Donors judge the
+  organizer themselves. Milestones are transparency, not a gate.
 - **No card/bank on-ramp in the MVP** — donors need stablecoins. Biggest
   adoption gap.
 - **Relayer latency:** FHE encrypt/decrypt round-trips can be slower than
   a plain transfer; the UI shows each step.
-- Create wizard, dashboard and verifier queue are **local demo state** —
-  no backend, no uploads leave the device (evidence picker shows the file
-  name only).
+- Create wizard campaign records + receipts are **local browser state**
+  keyed by wallet address — no backend. Dashboard reads them by connected
+  address plus live Launcher chain state.
 
 ## QA
 
@@ -108,7 +109,7 @@ Regenerate with the app running on port 3100: `pnpm shots`.
 
 ## Flap track integration (BNB Privacy Hackathon)
 CoverMe switched Zama -> Flap track 2026-12-26 (gallery: Flap 32 projects, none crowdfunding; Zama 142, many analogues).
-Each campaign is a Flap Pool Launch **Launcher**: `Portal.newLauncher(factory, data)` creates `CoverMeLauncher`, donors contribute with anonymous participation (commitment receipt, no amount in events/UI), target met -> `launchTaxTokenV2` launches support token, raise splits 45% milestone escrow / 55% pool seed and 90% of supply into pool / 10% donor reserve (configurable `poolBps`/`poolTokenBps`, floor redesign 2026-12-26), donors claim support tokens pro-rata, tax MARKETING slot to beneficiary, missed goal = full refund. Zama FHE escrow remains supporting amount-privacy layer, labelled. Portal `0x000042108465206185A077Edc3F3fd2b49060000` (BNB + BSC testnet). Contracts: `contracts/contracts/flap/`, frontend `lib/flap.ts` (`NEXT_PUBLIC_FLAP_FACTORY_ADDRESS` enables live). Honest limits: Flap BNB tx value/address/timing public; creation floor may block small launches; mainnet factory needs Flap audit/enablement.
+Each campaign is a Flap Pool Launch **Launcher**: `Portal.newLauncher(factory, data)` creates `CoverMeLauncher`, donors contribute with anonymous participation (commitment receipt, no amount in events/UI), target met -> `launchTaxTokenV2` launches support token, raise splits 45% beneficiary payout / 55% pool seed and 90% of supply into pool / 10% donor reserve (configurable `poolBps`/`poolTokenBps`, floor redesign 2026-12-26), donors claim support tokens pro-rata, tax MARKETING slot to beneficiary. Deadline below target: `settle()` launches if creation floor met (then payout escrow to beneficiary), else direct payout of all raised. No refunds, no approval; milestones display only. Zama FHE escrow remains supporting amount-privacy layer, labelled. Portal `0x000042108465206185A077Edc3F3fd2b49060000` (BNB + BSC testnet). Contracts: `contracts/contracts/flap/`, frontend `lib/flap.ts` (`NEXT_PUBLIC_FLAP_FACTORY_ADDRESS` enables live). Honest limits: Flap BNB tx value/address/timing public; creation floor may block small launches; mainnet factory needs Flap audit/enablement.
 
 
 ## Flap creation floor — redesigned from 8.33 to ~2.53 tBNB raise
@@ -135,13 +136,13 @@ of raise seeding the pool. Required raise at BNB oracle ~$600:
 | 5000 / 9000 | 1.39 tBNB | 2.78 tBNB | 50% |
 | 6000 / 9500 | 1.32 tBNB ($789) | 2.19 tBNB | 40% |
 
-New default keeps milestone escrow meaningful (45% of raise; 1.26 tBNB on
+New default keeps beneficiary payout meaningful (45% of raise; 1.26 tBNB on
 the 2.8 tBNB demo target) and a 10% donor support-token reserve, while
 cutting required raise ~3.3×. Trade-off stated honestly: more of each
 donation seeds pool liquidity and less reaches the beneficiary directly;
 campaigns can choose other splits in config (poolTokenBps 1000–9500).
-Fork proof at new params (target 2.8 tBNB, real Portal code):
-`contracts/flap-fork-proof.json` — launch succeeded, escrow 1.26 tBNB,
+Fork proof at new params (target 2.8 tBNB, real Portal code, previous contract version):
+`contracts/flap-fork-proof.json` — launch succeeded, payout escrow 1.26 tBNB,
 reserve 100,000 COVER. Graduation floor is 2× creation floor, so this
 launch would be allowed but stay "New", not "Graduated" — stated, not hidden.
 
@@ -161,5 +162,16 @@ accumulation to 2.8 tBNB target (deadline 14 days from creation):
   tBNB (892 bps), wallet ~0.061 tBNB gas reserve
   https://testnet.bscscan.com/tx/0x560dc82d550b1276241e9b7cc1a00c9e7c1d7b8c5285ae0c43eac853b15002bb
 - Predicted support token `0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777` (ends 7777)
-- Raw: `contracts/flap-proof.json`. Remaining: accumulate 2.55 tBNB, then
-  `launch()` → claim → milestone release (`contracts/scripts/flap-contribute.ts`).
+- Raw: `contracts/flap-proof.json`.
+
+## Redesign 2026-12-26 — redeploy needed
+
+No-refund / no-approval redesign (beneficiary paid whatever raised at
+deadline, milestones display only, WalletConnect removed — deep-link
+in-app-browser connect only) is implemented + tested locally. **The live
+Launcher above is the previous contract version** (verifier/refund model,
+0.25/2.8 tBNB raised). Do not accumulate into it expecting new behaviour:
+redeploy factory + Launcher with redesigned contracts first (needs tBNB
+check: deploy + create + contribute gas, then accumulation to floor),
+update `NEXT_PUBLIC_FLAP_FACTORY_ADDRESS` / `NEXT_PUBLIC_FLAP_LAUNCHER_ADDRESS`,
+and re-run live proof. Dashboard tolerates old Launcher reads meanwhile.
