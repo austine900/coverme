@@ -3,44 +3,43 @@
   "wallet": "0xf502eeE4AC6412907cb3ddAd28F1f775777913A8",
   "portal": "0x000042108465206185A077Edc3F3fd2b49060000",
   "targetBnb": "2.8",
-  "contributeBnb": "0.05",
+  "contributeBnb": "0.01",
   "poolBps": 5500,
   "poolTokenBps": 9000,
   "steps": [
     {
       "name": "deployFactory",
-      "tx": "0x8bc259bd587dab4450a383ef51666f159bb806c774c43cbfe5c80dd9dd57468e",
-      "block": 150697852,
-      "gasUsed": "3600433",
+      "tx": "0x0ae8647501bd3a8004d571a52af8dc15c1a6f4f2b06ebf76a1d3b731a58920e7",
+      "block": 150726614,
+      "gasUsed": "3522551",
       "status": 1
     },
     {
       "name": "portal.newLauncher",
-      "tx": "0xb2235f102ad7708105040159eb7c6e78adfa17176a82fdd05116b6b75fec28eb",
-      "block": 150697877,
-      "gasUsed": "2235336",
+      "tx": "0xe6eab9012c02df9389dffabf6bee0274eb38ce5d51ac3b45bc9115d7fc34496a",
+      "block": 150726640,
+      "gasUsed": "2230797",
       "status": 1
     },
     {
       "name": "contribute",
-      "tx": "0xcf82332c20b3e3c63b20ec5836318541bfadd2100ca40a50c2d7210f5af430bc",
-      "block": 150697881,
-      "gasUsed": "117124",
-      "status": 1
-    },
-    {
-      "name": "contribute-0.2",
-      "tx": "0x560dc82d550b1276241e9b7cc1a00c9e7c1d7b8c5285ae0c43eac853b15002bb",
-      "block": 150704781,
-      "gasUsed": "45733",
+      "tx": "0x09c11060970813309d024b8c75abf34ce02c5709a2794165ca052d1b711b37bc",
+      "block": 150726645,
+      "gasUsed": "117102",
       "status": 1
     }
   ],
-  "factory": "0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C",
+  "factory": "0xaf12322F3E3CB4F714859eaDb0355502dFDE23Ee",
   "predictedToken": "0x26d2387B57C3a4E49Ab3aE4517606fa76Fd87777",
   "salt": "0xf9844383ccf1696d39eea7045ce40c9c2bb80708b04338f41c423b2bcca1e9d9",
-  "launcher": "0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8",
+  "launcher": "0x1cb55929b90ca5c9E16Bee69f26FE977F270D5aC",
   "launched": false,
-  "launchSkipped": "accumulating: raised 0.25 of 2.8 tBNB target; launch after accumulation clears creation floor",
-  "raisedBnb": "0.25"
+  "launchSkipped": "partial proof: contributed 0.01 of 2.8 tBNB target; launch after accumulation clears creation floor",
+  "raisedBnb": "0.01",
+  "previousLauncher": {
+    "factory": "0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C",
+    "launcher": "0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8",
+    "raisedBnb": "0.25",
+    "note": "previous verifier/refund contract; stays under old rules, proof in flap-proof-old-launcher.json"
+  }
 }
