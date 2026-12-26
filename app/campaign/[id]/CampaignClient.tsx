@@ -79,11 +79,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
 
           <Reveal delay={0.05}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              {campaign.verified && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3.5 py-1.5 text-sm font-bold text-emerald-deep">
-                  <BadgeCheck className="h-4 w-4" aria-hidden /> Verified need
-                </span>
-              )}
+              <span className="inline-flex items-center gap-1"><BadgeCheck className="h-4 w-4" aria-hidden /> Live — no approval</span>
               <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft">
                 <MapPin className="h-4 w-4" aria-hidden /> {campaign.location}
               </span>
@@ -107,7 +103,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
           </Reveal>
 
           <Reveal>
-            <h2 className="mb-5 mt-12 font-display text-3xl font-semibold">Milestone escrow</h2>
+            <h2 className="mb-5 mt-12 font-display text-3xl font-semibold">Spending plan (milestones)</h2>
             <MilestoneTimeline milestones={campaign.milestones} percent={percent} />
           </Reveal>
 
@@ -162,7 +158,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
                 <div className="flex gap-2.5">
                   <RotateCcw className="mt-0.5 h-4 w-4 shrink-0 text-emerald" aria-hidden />
                   <span>
-                    <strong>Refund policy:</strong> {campaign.refundPolicy}
+                    <strong>Payout policy:</strong> {campaign.payoutPolicy}
                   </span>
                 </div>
               </dl>
