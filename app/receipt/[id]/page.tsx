@@ -111,9 +111,9 @@ export default function ReceiptPage() {
               </dt>
               <dd className="text-right">
                 <span className="font-display text-4xl font-semibold text-emerald-deep">
-                  {receipt.amountUsdt} USDT
+                  {receipt.amountUsdt} {receipt.unit ?? "USDT"}
                 </span>
-                <span className="block text-sm text-ink-soft">{ngnEstimate(receipt.amountUsdt)} est.</span>
+                {receipt.unit !== "tBNB" && <span className="block text-sm text-ink-soft">{ngnEstimate(receipt.amountUsdt)} est.</span>}
               </dd>
             </div>
             {[
@@ -129,7 +129,7 @@ export default function ReceiptPage() {
               ...(receipt.message ? [["Your message", `“${receipt.message}”`] as [string, string]] : []),
               [
                 "If goal is missed",
-                receipt.refundIfMissed ? "Automatic refund to you" : "Released anyway, by your choice",
+                "Beneficiary paid whatever was raised at deadline — no refunds",
               ],
               ["Receipt ID", receipt.id],
               ["Date", new Date(receipt.createdAt).toLocaleString()],
@@ -169,7 +169,7 @@ export default function ReceiptPage() {
               percentage moved. Your amount is not on it
               {receipt.mode === "demo"
                 ? " — and in this demo, nothing was sent onchain at all."
-                : " — it was FHE-encrypted before it reached the chain."}
+                : " — anonymous participation via the Flap Launcher (tx value is visible on the explorer, honest limit)." }
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
               <button
