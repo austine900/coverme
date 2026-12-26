@@ -134,18 +134,6 @@ export default function LandingPage() {
                 </Link>
               </div>
             </Reveal>
-            <Reveal delay={0.24}>
-              <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-ink-soft">
-                {["BSC testnet (chain 97)", "Flap Pool Launch Launcher", "Private fundraising, anonymous participation", "Zama FHE supporting layer", "No donor leaderboard, ever"].map(
-                  (item) => (
-                    <li key={item} className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="h-4 w-4 text-emerald" aria-hidden />
-                      {item}
-                    </li>
-                  ),
-                )}
-              </ul>
-            </Reveal>
           </div>
           <Reveal delay={0.15}>
             <HeroDonate />
