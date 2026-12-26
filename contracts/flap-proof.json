@@ -27,6 +27,13 @@
       "block": 150697881,
       "gasUsed": "117124",
       "status": 1
+    },
+    {
+      "name": "contribute-0.2",
+      "tx": "0x560dc82d550b1276241e9b7cc1a00c9e7c1d7b8c5285ae0c43eac853b15002bb",
+      "block": 150704781,
+      "gasUsed": "45733",
+      "status": 1
     }
   ],
   "factory": "0xb11863659f08533A5Dc8B5c2252fBF558e11BC4C",
@@ -34,5 +41,6 @@
   "salt": "0xf9844383ccf1696d39eea7045ce40c9c2bb80708b04338f41c423b2bcca1e9d9",
   "launcher": "0xAbD68c3729e35Eb80601aFCF481FF301ef2a10B8",
   "launched": false,
-  "launchSkipped": "partial proof: contributed 0.05 of 2.8 tBNB target; launch after accumulation clears creation floor"
+  "launchSkipped": "accumulating: raised 0.25 of 2.8 tBNB target; launch after accumulation clears creation floor",
+  "raisedBnb": "0.25"
 }
