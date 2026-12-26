@@ -34,15 +34,15 @@ const PAIN = [
   {
     icon: Landmark,
     title: "The organizer holds the lump sum",
-    body: "Today the money sits with one person, and trust is a promise. CoverMe escrows it and releases in verified milestones — often straight to the hospital or school.",
+    body: "Today money sits with one person. CoverMe holds it in the Launcher until deadline payout to the beneficiary — milestones show the spending plan, they do not gate payout.",
   },
 ];
 
 const STEPS = [
   {
     icon: BadgeCheck,
-    title: "1 · A verified need",
-    body: "The organizer submits evidence privately. A verifier checks it and the campaign gets a badge — the public sees the badge, never the documents.",
+    title: "1 · A live campaign",
+    body: "Create and go live immediately — no approval, no verifier, no documents to submit. Milestones publish the spending plan.",
   },
   {
     icon: Lock,
@@ -52,30 +52,30 @@ const STEPS = [
   {
     icon: Building2,
     title: "3 · Public proof",
-    body: "At target the Launcher launches a support token: 45% milestone escrow, 55% pool seed. Verified milestones pay the institution directly. Missed goal? Donors are refunded.",
+    body: "At target, launch: 45% beneficiary payout, 55% pool seed. Deadline below target: launch if floor met, else direct payout of all raised. Beneficiary keeps it — no refunds.",
   },
 ];
 
 const FAQ = [
   {
     q: "Is the amount really hidden?",
-    a: "In the campaign UI and contract events, yes: anonymous participation via the Flap Launcher, no donor list, no amounts, progress as %. Honest limit: on the Flap BNB rail the transaction value, address and timing are visible on the explorer. Zama FHE is a supporting amount-privacy layer in the escrow design, not the Flap rail itself. See the privacy page.",
+    a: "In the campaign UI and contract events, yes: anonymous participation via the Flap Launcher, no donor list, no amounts, progress as %. Honest limit: on the Flap BNB rail the transaction value, address and timing are visible on the explorer. Zama FHE is a supporting amount-privacy layer, not the Flap rail itself. See the privacy page.",
   },
   {
-    q: "Who verifies campaigns and milestones?",
-    a: "In the MVP, a named verifier (platform/community) checks evidence privately before a campaign lists and before each milestone releases. The roadmap is institution attestation — hospitals and schools confirming directly. Verifier trust is reduced by escrow and proof hashes, not eliminated, and we say so plainly.",
+    q: "Is there approval or verification?",
+    a: "No. Campaigns go live immediately, no verifier gate. Milestones are a public spending plan (display only). Donors judge the organizer themselves — we state that trust plainly.",
   },
   {
     q: "What if the goal is missed?",
-    a: "You choose when you donate: automatic refund, or release what was raised anyway (medical needs are often urgent even when partial). Community campaigns default to refund. The choice is recorded with your donation.",
+    a: "Beneficiary is paid whatever was raised at the deadline. If the Flap creation floor is met it launches (45% payout / 55% pool); below floor, all raised pays out directly. No donor refunds.",
   },
   {
     q: "Why BNB Chain, Flap and Zama?",
-    a: "Flap's programmable token-launch infrastructure is the fundraising rail: each campaign is a Flap Pool Launch Launcher — a private raise with anonymous participation that launches a support token when the target is met, with the raise split between milestone escrow and pool seed. Zama FHE is the supporting amount-privacy layer, so totals and milestone checks stay computable while encrypted. BSC testnet for the hackathon.",
+    a: "Flap's programmable token-launch infrastructure is the fundraising rail: each campaign is a Flap Pool Launch Launcher — a private raise with anonymous participation that launches a support token when the target is met, with the raise split between beneficiary payout and pool seed. Zama FHE is the supporting amount-privacy layer, so totals and milestone checks stay computable while encrypted. BSC testnet for the hackathon.",
   },
   {
     q: "Can Nigerians actually use this?",
-    a: "That's the point. Major crowdfunding platforms don't support Nigerian creators or payouts, so families route money through a relative abroad. CoverMe is wallet-native: no foreign intermediary holding the money. Honest limit: there's no card/bank on-ramp in the MVP, so donors need stablecoins for now.",
+    a: "That's the point. Major platforms don't support payouts in many countries, so families route money through a relative abroad. CoverMe is wallet-native: no foreign intermediary holding the money. Honest limit: there's no card/bank on-ramp in the MVP, so donors need stablecoins for now.",
   },
   {
     q: "Is this real money right now?",
@@ -114,8 +114,7 @@ export default function LandingPage() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">
                 Raise for surgery, school, or your street — without exposing who
                 gave what, or how much was raised. Donors stay private.
-                Milestones stay verifiable. Escrow pays the hospital, not a
-                middleman.
+                Milestones show the spending plan. Deadline payout goes to the beneficiary, goal met or not.
               </p>
             </Reveal>
             <Reveal delay={0.18}>
@@ -191,7 +190,7 @@ export default function LandingPage() {
           <Reveal>
             <p className="text-sm font-bold uppercase tracking-widest text-emerald">How CoverMe works</p>
             <h2 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
-              Verified need. Encrypted money. Escrowed milestones.
+              Live immediately. Private giving. Deadline payout.
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -219,26 +218,23 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- Milestone escrow ---------- */}
+      {/* ---------- Spending plan (milestones) ---------- */}
       <section className="mx-auto grid max-w-7xl items-start gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
         <div className="lg:sticky lg:top-28">
           <Reveal>
-            <p className="text-sm font-bold uppercase tracking-widest text-emerald">Milestone escrow</p>
+            <p className="text-sm font-bold uppercase tracking-widest text-emerald">Spending plan (milestones)</p>
             <h2 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">
               Nobody holds the lump sum. Not even us.
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-              Funds sit in escrow and release in tranches as milestones are
-              verified — deposit, surgery, discharge. Where possible the money
-              goes directly to the hospital or school. The threshold check runs
-              on the encrypted total, so releasing a milestone never reveals it.
+              Milestones are transparency, not tranches: deposit, surgery, discharge as a public plan. They never gate payout. At deadline beneficiary receives whatever was raised — launch split if floor met, direct payout if not.
             </p>
             <ul className="mt-6 space-y-3 text-[15px] font-medium">
               {[
-                "Direct-to-institution payout where possible",
-                "Proof-of-spend hash anchored for every release",
-                "Refund-if-missed, chosen by each donor upfront",
-                "Verifier can freeze a disputed campaign",
+                "Live immediately — no approval or verifier",
+                "Milestones display only, never a payout gate",
+                "Deadline payout whatever raised, goal met or not",
+                "No donor refunds — stated before you give",
               ].map((item) => (
                 <li key={item} className="flex gap-2.5">
                   <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald" aria-hidden />
@@ -316,8 +312,7 @@ export default function LandingPage() {
               <p className="mt-4 max-w-lg text-lg leading-relaxed text-cream/85">
                 Crowdfunding is the rare case where both sides want privacy and
                 proof at the same time. Remove the privacy and CoverMe collapses
-                into a worse GoFundMe. With Flap launch infrastructure, the chain proves the goal,
-                the milestones and the spend — while the people stay private.
+                into a worse GoFundMe. With Flap launch infrastructure, the chain proves progress, payout and launch — while the people stay private.
               </p>
             </Reveal>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -330,17 +325,17 @@ export default function LandingPage() {
                 {
                   icon: Lock,
                   title: "Zama FHE (supporting)",
-                  body: "Supporting amount-privacy layer for the escrow design: totals computable while encrypted. The Flap Launcher is the fundraising rail.",
+                  body: "Supporting amount-privacy layer: totals computable while encrypted. The Flap Launcher is the fundraising rail.",
                 },
                 {
                   icon: ShieldCheck,
                   title: "Flap Pool Launch",
-                  body: "Each campaign is a Flap Launcher: private fundraising with anonymous participation, launching a support token at target. Raise splits milestone escrow / pool seed; donors claim support tokens.",
+                  body: "Each campaign is a Flap Launcher: private fundraising with anonymous participation, launching a support token at target. Raise splits beneficiary payout / pool seed; donors claim support tokens.",
                 },
                 {
                   icon: EyeOff,
                   title: "Honest limits",
-                  body: "Addresses and timing are public onchain. Verifier trust remains. We state both, in the app.",
+                  body: "Addresses/timing public onchain. No approval means organizer trust. We state both, in the app.",
                 },
               ].map((f, i) => (
                 <Reveal key={f.title} delay={i * 0.07}>
@@ -384,7 +379,7 @@ export default function LandingPage() {
               <span className="block italic text-amber-warm">Cover them — privately.</span>
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-cream/75">
-              Start a verified campaign in minutes, or run the 60-second demo
+              Start a campaign in minutes — live immediately, or run the 60-second demo
               first. No wallet needed to look around.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
