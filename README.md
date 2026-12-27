@@ -78,6 +78,15 @@ demo set.*
 donate panel on the other — percentage and donor count are public, amounts
 never are.*
 
+![Starting a CoverMe campaign — live immediately, no approval](docs/create.png)
+
+*Creating a campaign: four short steps, live the moment you publish.*
+
+![The 60-second CoverMe demo](docs/demo.png)
+
+*The guided demo: create, donate anonymously, dashboard — wallet optional,
+live Launcher proof on the same screen.*
+
 ## Demo mode vs live mode (read this)
 
 - **Default (no env): demo mode.** The three campaigns are labelled DEMO
