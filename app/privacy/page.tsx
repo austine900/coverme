@@ -76,24 +76,23 @@ export default function PrivacyPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <Reveal>
-        <p className="text-sm font-bold uppercase tracking-widest text-emerald">How privacy works</p>
-        <h1 className="mt-3 max-w-4xl font-display text-5xl font-semibold leading-tight sm:text-6xl">
-          The chain proves the money.
-          <span className="block italic text-emerald-deep">It never sees the people.</span>
+        <div className="text-center"><p className="eyebrow">Privacy</p>
+        <h1 className="mx-auto mt-4 max-w-4xl font-display text-5xl font-semibold leading-tight sm:text-6xl">
+          What people see.<span className="block">What they never see.</span>
         </h1>
-        <p className="mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft">
+        <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft">
           CoverMe campaigns are Flap Pool Launch Launchers: private fundraising
           with anonymous participation on BNB Chain, beneficiary payout and a
           support-token launch at target. Zama FHE is a supporting
           amount-privacy layer. This page explains exactly
           what is public, what is hidden, and where the honest limits are.
         </p>
-      </Reveal>
+      </div></Reveal>
 
       <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
         {FLOW.map((f, i) => (
           <Reveal key={f.title} delay={i * 0.07}>
-            <article className="h-full rounded-[1.75rem] bg-cream p-7 ring-1 ring-line">
+            <article className="card-soft h-full p-7">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-emerald-deep">
                 <f.icon className="h-6 w-6" aria-hidden />
               </span>
@@ -173,7 +172,7 @@ export default function PrivacyPage() {
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {LIMITS.map((limit, i) => (
             <Reveal key={limit.title} delay={i * 0.05}>
-              <article className="h-full rounded-[1.75rem] bg-cream p-7 ring-1 ring-line">
+              <article className="card-soft h-full p-7">
                 <h3 className="font-display text-2xl font-semibold">{limit.title}</h3>
                 <p className="mt-2 leading-relaxed text-ink-soft">{limit.body}</p>
               </article>
