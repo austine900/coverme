@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import type { Campaign } from "@/lib/data";
 import { BSC_TESTNET } from "@/lib/abi";
 import { FLAP_LAUNCHER, IS_FLAP_LIVE } from "@/lib/flap";
-import { getOverlay } from "@/lib/store";
+import { campaignSharePath, getLocalCampaign, getOverlay } from "@/lib/store";
 import { DonatePanel } from "@/components/DonatePanel";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
 import { SeesVsHidden } from "@/components/SeesVsHidden";
@@ -26,15 +26,22 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
   const [percent, setPercent] = useState(campaign.percent);
   const [donors, setDonors] = useState(campaign.donorCount);
   const [copied, setCopied] = useState(false);
+  const [pageUrl, setPageUrl] = useState("");
 
   useEffect(() => {
+    const local = campaign.source === "local" ? getLocalCampaign(campaign.id) : null;
+    setPageUrl(local ? `${window.location.origin}${campaignSharePath(local)}` : window.location.href);
     const overlay = getOverlay(campaign.id);
     setPercent(Math.min(100, campaign.percent + overlay.extraPercent));
     setDonors(campaign.donorCount + overlay.extraDonors);
   }, [campaign.id, campaign.percent, campaign.donorCount]);
 
+  function shareUrl() {
+    const local = campaign.source === "local" ? getLocalCampaign(campaign.id) : null;
+    return local ? `${window.location.origin}${campaignSharePath(local)}` : window.location.href;
+  }
   async function share() {
-    const url = window.location.href;
+    const url = shareUrl();
     const text = `${campaign.title} — private giving, public proof on CoverMe.`;
     try {
       if (navigator.share) {
@@ -54,7 +61,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
   }
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-    `${campaign.title} — you can give privately, nobody sees your amount.${campaign.source === "local" ? "" : " (Demo campaign)"}`,
+    `${campaign.title} — you can give privately, nobody sees your amount.${campaign.source === "local" ? "" : " (Demo campaign)"} ${pageUrl}`,
   )}`;
 
   return (
@@ -68,15 +75,6 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
 
       <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem] shadow-[0_24px_60px_-28px_rgb(11_93_72/0.55)] ring-1 ring-line">
-              <CampaignArt campaign={campaign} className="h-64 sm:h-80" />
-              {campaign.source !== "local" && (
-              <div className="absolute left-5 top-5">
-                <DemoBadge className="shadow-md" />
-              </div>)}
-            </div>
-          </Reveal>
 
           <Reveal delay={0.05}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
