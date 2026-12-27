@@ -1,16 +1,17 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #faf6ef;
+  --color-paper: #fcfbf7;
   --color-cream: #fffdf8;
-  --color-sand: #f3ead9;
-  --color-line: #e6d9c3;
+  --color-sand: #eef1ea;
+  --color-lime-pop: #d9f99d;
+  --color-line: #e4e7dc;
   --color-ink: #16211c;
   --color-ink-soft: #43534b;
   --color-emerald-deep: #0b5d48;
   --color-emerald: #0e7a5f;
   --color-emerald-bright: #159a77;
-  --color-mint: #e2f0e8;
+  --color-mint: #e6f2e9;
   --color-amber-warm: #d98e2b;
   --color-amber-soft: #f6e3c2;
   --font-display: var(--font-fraunces), Georgia, serif;
@@ -112,3 +113,6 @@ input[type="range"].cover-slider::-moz-range-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+.eyebrow{display:inline-flex;align-items:center;gap:.4rem;border-radius:999px;background:var(--color-lime-pop);padding:.35rem .9rem;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#365314}
+.card-soft{background:#f3f5f0;border-radius:1.75rem}

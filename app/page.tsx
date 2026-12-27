@@ -87,70 +87,43 @@ export default function LandingPage() {
   return (
     <>
       {/* ---------- Hero ---------- */}
-      <section className="grain relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden
-          style={{
-            background:
-              "radial-gradient(60rem 34rem at 85% -10%, rgb(232 163 61 / 0.22), transparent 60%), radial-gradient(50rem 30rem at -10% 20%, rgb(14 122 95 / 0.16), transparent 60%)",
-          }}
-        />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-28 lg:pt-20">
-          <div>
-            <Reveal>
-              <p className="inline-flex items-center gap-2 rounded-full bg-cream px-4 py-1.5 text-sm font-semibold text-emerald-deep ring-1 ring-line">
-                <Sparkles className="h-4 w-4 text-amber-warm" aria-hidden />
-                BNB Chain Privacy Hackathon · Flap track
-              </p>
-            </Reveal>
-            <Reveal delay={0.06}>
-              <h1 className="mt-6 font-display text-[3.4rem] font-semibold leading-[0.98] tracking-tight sm:text-7xl lg:text-[5.2rem]">
-                Private giving.
-                <span className="block italic text-emerald-deep">Public proof.</span>
-              </h1>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-                Raise for surgery, school, or your street — without exposing who
-                gave what, or how much was raised. Donors stay private.
-                Milestones show the spending plan. Deadline payout goes to the beneficiary, goal met or not.
-              </p>
-            </Reveal>
-            <Reveal delay={0.18}>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/create"
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3.5 text-lg font-semibold text-cream shadow-xl shadow-emerald/30 transition hover:bg-emerald-deep"
-                >
-                  Start a campaign <ArrowRight className="h-5 w-5" aria-hidden />
-                </Link>
-                <Link
-                  href="/demo"
-                  className="inline-flex items-center gap-2 rounded-full bg-cream px-7 py-3.5 text-lg font-semibold text-ink ring-1 ring-line transition hover:bg-sand"
-                >
-                  <PlayCircle className="h-5 w-5 text-emerald" aria-hidden />
-                  60-second judge demo
-                </Link>
-              </div>
-            </Reveal>
+      <section className="relative overflow-hidden">
+        <svg className="pointer-events-none absolute inset-x-0 top-10 mx-auto hidden h-72 w-full max-w-6xl text-emerald/25 md:block" viewBox="0 0 1000 300" fill="none" aria-hidden>
+          {[40,80,120,160].map((y)=>(<g key={y}><path d={`M0 ${y} Q 300 190 500 190`} stroke="currentColor"/><path d={`M1000 ${y} Q 700 190 500 190`} stroke="currentColor"/></g>))}
+        </svg>
+        {[{c:"left-[6%] top-24 bg-ink",i:"♥"},{c:"left-[13%] top-44 bg-emerald",i:"✦"},{c:"left-[18%] top-64 bg-amber-warm",i:"✓"},{c:"right-[6%] top-24 bg-[#c2410c]",i:"♥"},{c:"right-[13%] top-44 bg-cream ring-1 ring-line text-emerald-deep",i:"✦"},{c:"right-[18%] top-64 bg-emerald-deep",i:"✓"}].map((o)=>(
+          <span key={o.c} aria-hidden className={`absolute z-10 hidden h-11 w-11 items-center justify-center rounded-full text-cream shadow-lg md:flex ${o.c}`}>{o.i}</span>))}
+        <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-16 text-center sm:px-6 lg:pt-20">
+          <Reveal><p className="eyebrow"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Private crowdfunding on BNB Chain</p></Reveal>
+          <Reveal delay={0.06}><h1 className="mt-6 font-display text-[3.2rem] font-semibold leading-[1.02] tracking-tight sm:text-7xl">Private giving.<span className="block">Public proof.</span></h1></Reveal>
+          <Reveal delay={0.12}><p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">Start a campaign that goes live immediately. Donors give privately, progress stays verifiable, and the beneficiary receives whatever was raised at the deadline.</p></Reveal>
+          <Reveal delay={0.18}><div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/create" className="inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3.5 font-semibold text-cream shadow-xl shadow-emerald/25 transition hover:bg-emerald-deep">Start a campaign <ArrowRight className="h-5 w-5" aria-hidden /></Link>
+            <Link href="/demo" className="inline-flex items-center gap-2 rounded-full bg-cream px-7 py-3.5 font-semibold ring-1 ring-line transition hover:bg-sand"><PlayCircle className="h-5 w-5 text-emerald" aria-hidden /> 60-second demo</Link>
+          </div></Reveal>
+          <div className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm font-semibold text-ink-soft" aria-label="Campaign categories">
+            {["Medical","School","Community","Emergency","Family"].map((c)=>(<span key={c}>{c}</span>))}
           </div>
-          <Reveal delay={0.15}>
-            <HeroDonate />
-          </Reveal>
         </div>
       </section>
 
+      {/* ---------- Interactive donation card ---------- */}
+      <section className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
+        <Reveal><div className="text-center"><p className="eyebrow">Try it</p>
+        <h2 className="mt-4 font-display text-4xl font-semibold leading-tight sm:text-5xl">Drag the amount.<span className="block">Watch only the % move.</span></h2></div></Reveal>
+        <Reveal delay={0.1}><div className="mt-10"><HeroDonate /></div></Reveal>
+      </section>
+
       {/* ---------- Pain ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <section className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
         <Reveal>
-          <p className="text-sm font-bold uppercase tracking-widest text-emerald">
+          <p className="eyebrow">
             Why crowdfunding breaks here
           </p>
-          <h2 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
+          <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
             Help shouldn&apos;t cost you your privacy.
           </h2>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
+          <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
             The big platforms don&apos;t pay out to Nigeria, publish every donor
             and amount by default, and hand the lump sum to one organizer.
             Putting that on a blockchain without privacy would make it worse —
@@ -160,7 +133,7 @@ export default function LandingPage() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {PAIN.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.08}>
-              <article className="h-full rounded-[1.75rem] bg-cream p-7 ring-1 ring-line transition hover:-translate-y-1 hover:shadow-[0_20px_45px_-22px_rgb(22_33_28/0.4)]">
+              <article className="card-soft h-full p-7 text-left transition hover:-translate-y-1 hover:shadow-[0_20px_45px_-22px_rgb(22_33_28/0.4)]">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-soft text-[#7a4a12]">
                   <p.icon className="h-6 w-6" aria-hidden />
                 </span>
@@ -173,18 +146,18 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- How it works ---------- */}
-      <section className="bg-sand/60 py-16 lg:py-24">
+      <section className="py-16 text-center lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <p className="text-sm font-bold uppercase tracking-widest text-emerald">How CoverMe works</p>
-            <h2 className="mt-3 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
+            <p className="eyebrow">How CoverMe works</p>
+            <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
               Live immediately. Private giving. Deadline payout.
             </h2>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {STEPS.map((s, i) => (
               <Reveal key={s.title} delay={i * 0.08}>
-                <article className="h-full rounded-[1.75rem] bg-cream p-7 ring-1 ring-line">
+                <article className="card-soft h-full p-7 text-left">
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-mint text-emerald-deep">
                     <s.icon className="h-6 w-6" aria-hidden />
                   </span>
@@ -210,7 +183,7 @@ export default function LandingPage() {
       <section className="mx-auto grid max-w-7xl items-start gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
         <div className="lg:sticky lg:top-28">
           <Reveal>
-            <p className="text-sm font-bold uppercase tracking-widest text-emerald">Spending plan (milestones)</p>
+            <p className="eyebrow">Spending plan (milestones)</p>
             <h2 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">
               Nobody holds the lump sum. Not even us.
             </h2>
@@ -247,12 +220,12 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- Demo campaigns ---------- */}
-      <section className="bg-sand/60 py-16 lg:py-24">
+      <section className="py-16 text-center lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="text-sm font-bold uppercase tracking-widest text-emerald">Demo campaigns</p>
+                <p className="eyebrow">Demo campaigns</p>
                 <h2 className="mt-3 font-display text-4xl font-semibold leading-tight sm:text-5xl">
                   Three stories, zero exposed donors.
                 </h2>
