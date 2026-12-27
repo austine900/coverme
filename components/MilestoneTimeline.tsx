@@ -54,7 +54,7 @@ export function MilestoneTimeline({
                 </span>
               </div>
               <p className="mt-1 text-sm font-medium text-emerald-deep">
-                {m.sharePct}% of goal · plan marker at {m.thresholdPct}% (display only, not a payout gate)
+                {m.sharePct}% of goal
               </p>
               <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{m.detail}</p>
               {m.proofHash && (

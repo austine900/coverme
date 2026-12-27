@@ -167,7 +167,7 @@ export function DonatePanel({
       </div>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
         {IS_FLAP_LIVE
-          ? "Live on BSC testnet: contribute test tBNB to the Flap Launcher with anonymous participation — no amount in the UI or events. Tx value is visible on the explorer (honest limit)."
+          ? "Test tBNB only. Your amount never shows here. (Tx value is visible on the explorer.)"
           : "Local simulation — no wallet, no transaction, no real money."}
       </p>
 
@@ -208,7 +208,7 @@ export function DonatePanel({
             </div>
           </motion.div>
         ) : (
-          <motion.form key="form" onSubmit={submit} className="mt-6 space-y-5" noValidate>
+          <motion.form key="form" onSubmit={submit} className="mt-7 space-y-6" noValidate>
             <div>
               <label htmlFor={`amount-${campaign.id}`} className="text-sm font-semibold">
                 Amount ({IS_FLAP_LIVE ? "tBNB" : "USDT"})
@@ -250,7 +250,7 @@ export function DonatePanel({
               </div>
             </div>
 
-            <fieldset>
+            <details><summary className="cursor-pointer text-sm font-semibold">Appear as: Anonymous</summary><fieldset className="mt-3">
               <legend className="text-sm font-semibold">How you appear publicly</legend>
               <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Public display">
                 {(
@@ -296,28 +296,11 @@ export function DonatePanel({
                   aria-label="Public message"
                 />
               )}
-            </fieldset>
+            </fieldset></details>
 
-            <p className="rounded-2xl bg-paper p-4 text-sm leading-relaxed ring-1 ring-line">
-              <strong>Beneficiary keeps what is raised.</strong>
-              <span className="block text-ink-soft">At the deadline they are paid whatever was raised, goal met or not. No donor refunds, no approval gate.</span>
-            </p>
+            <p className="text-sm text-ink-soft"><strong className="text-ink">Beneficiary keeps what is raised.</strong> Paid at deadline, goal met or not. No refunds.</p>
 
-            {/* Privacy preview */}
-            <div className="grid gap-2 rounded-3xl bg-ink p-5 text-cream sm:grid-cols-2" aria-label="Privacy preview">
-              <p className="text-sm leading-relaxed">
-                <span className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-warm">
-                  <EyeOff className="h-3.5 w-3.5" aria-hidden /> Public sees
-                </span>
-                {publicSees}
-              </p>
-              <p className="text-sm leading-relaxed">
-                <span className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-amber-warm">
-                  <Lock className="h-3.5 w-3.5" aria-hidden /> Hidden forever
-                </span>
-                Your amount{amountNum > 0 ? ` (${amountNum} ${IS_FLAP_LIVE ? "tBNB" : "USDT"})` : ""} — never in the UI or events; anonymous participation via Flap.
-              </p>
-            </div>
+            <p className="flex items-center gap-2 text-sm text-ink-soft"><EyeOff className="h-4 w-4 text-emerald" aria-hidden /> Public sees: {publicSees}</p>
 
             {phase === "error" && error && (
               <p role="alert" className="flex gap-2 rounded-2xl bg-red-50 p-4 text-sm leading-relaxed text-red-900 ring-1 ring-red-200">
@@ -354,9 +337,6 @@ export function DonatePanel({
                 </>
               )}
             </button>
-            <p className="text-center text-xs leading-relaxed text-ink-soft">
-              {campaign.payoutPolicy}
-            </p>
           </motion.form>
         )}
       </AnimatePresence>
