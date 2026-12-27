@@ -114,19 +114,16 @@ export default function CreatePage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-      <Reveal>
-        <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-emerald">
-          <FlaskConical className="h-4 w-4" aria-hidden /> Create · live immediately (local record)
-        </p>
+    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      <Reveal><div className="text-center">
+        <p className="eyebrow"><FlaskConical className="h-4 w-4" aria-hidden /> Start a campaign</p>
         <h1 className="mt-3 font-display text-5xl font-semibold leading-tight sm:text-6xl">
-          Start a campaign that
-          <span className="block italic text-emerald-deep">protects everyone in it.</span>
+          Live immediately.<span className="block">No approval.</span>
         </h1>
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
+        <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
           Four short steps. Your documents stay private, your donors stay
           private, campaign live immediately, beneficiary paid whatever is raised at deadline.
-        </p>
+        </p></div>
       </Reveal>
 
       {/* Stepper */}
