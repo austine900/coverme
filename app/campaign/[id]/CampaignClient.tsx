@@ -19,7 +19,6 @@ import { FLAP_LAUNCHER, IS_FLAP_LIVE } from "@/lib/flap";
 import { campaignSharePath, getLocalCampaign, getOverlay } from "@/lib/store";
 import { DonatePanel } from "@/components/DonatePanel";
 import { MilestoneTimeline } from "@/components/MilestoneTimeline";
-import { SeesVsHidden } from "@/components/SeesVsHidden";
 import { CampaignArt, DemoBadge, ProgressRing, Reveal } from "@/components/ui";
 
 export function CampaignClient({ campaign }: { campaign: Campaign }) {
@@ -73,7 +72,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
         <ArrowLeft className="h-4 w-4" aria-hidden /> All campaigns
       </Link>
 
-      <div className="mt-6 grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="mt-6 grid items-start gap-14 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
 
           <Reveal delay={0.05}>
@@ -89,36 +88,23 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
             <h1 className="mt-4 font-display text-5xl font-semibold leading-[1.05] sm:text-6xl">
               {campaign.title}
             </h1>
-            {campaign.source === "local" ? (
-            <p className="mt-3 rounded-2xl bg-mint px-4 py-3 text-sm font-medium text-emerald-deep">
-              Community campaign, live immediately with no approval. In this
-              build it is stored in this browser and listed publicly here on
-              this device; the donate panel is live on BSC testnet.
-            </p>) : (
-            <p className="mt-3 rounded-2xl bg-amber-soft/70 px-4 py-3 text-sm font-medium text-[#7a4a12]">
-              Demo campaign story: seeded example, not a real
-              person and never real money. The donate panel is live on BSC
-              testnet — contributions send test tBNB to the Flap Launcher.
-            </p>)}
-            {campaign.story.map((para) => (
-              <p key={para.slice(0, 32)} className="mt-5 text-lg leading-relaxed text-ink-soft">
-                {para}
-              </p>
-            ))}
+            <p className="mt-4 inline-flex rounded-full bg-amber-soft/70 px-4 py-1.5 text-sm font-semibold text-[#7a4a12]">{campaign.source === "local" ? "Community campaign · stored in this browser" : "Demo story · testnet only, never real money"}</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{campaign.story[0]}</p>
+            {campaign.story.length > 1 && (
+              <details className="mt-4 max-w-xl">
+                <summary className="cursor-pointer font-semibold text-emerald-deep">Read more</summary>
+                {campaign.story.slice(1).map((para) => (<p key={para.slice(0,32)} className="mt-4 leading-relaxed text-ink-soft">{para}</p>))}
+              </details>)}
           </Reveal>
 
           <Reveal>
-            <h2 className="mb-5 mt-12 font-display text-3xl font-semibold">Spending plan (milestones)</h2>
+            <h2 className="mb-5 mt-16 font-display text-3xl font-semibold">Spending plan (milestones)</h2>
             <MilestoneTimeline milestones={campaign.milestones} percent={percent} />
           </Reveal>
 
-          <Reveal>
-            <h2 className="mb-5 mt-12 font-display text-3xl font-semibold">Privacy on this campaign</h2>
-            <SeesVsHidden />
-          </Reveal>
 
           <Reveal>
-            <h2 className="mb-5 mt-12 font-display text-3xl font-semibold">Updates</h2>
+            <details className="mt-14"><summary className="cursor-pointer font-display text-2xl font-semibold">Updates</summary><div className="mt-5">
             <div className="space-y-3">
               {campaign.updates.map((u) => (
                 <article key={u.text} className="rounded-3xl bg-cream p-5 ring-1 ring-line">
@@ -126,12 +112,22 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
                   <p className="mt-1.5 leading-relaxed text-ink-soft">{u.text}</p>
                 </article>
               ))}
-            </div>
+            </div></div></details>
           </Reveal>
         </div>
 
         {/* Sticky rail */}
-        <div className="space-y-5 lg:sticky lg:top-24">
+        <div id="donate" className="scroll-mt-24 space-y-5 lg:sticky lg:top-24">
+          <Reveal delay={0.08}>
+            <DonatePanel
+              campaign={campaign}
+              onDonated={(p, d) => {
+                setPercent(p);
+                setDonors(d);
+              }}
+            />
+          </Reveal>
+
           <Reveal>
             <section className="rounded-[2rem] bg-cream p-6 ring-1 ring-line sm:p-7" aria-label="Campaign progress">
               <div className="flex items-center gap-5">
@@ -149,10 +145,7 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
                   </div>
                 </dl>
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-                Amounts never appear in the UI or donor list. Everyone
-                sees the percentage and milestones; participation is anonymous.
-              </p>
+              <p className="mt-4 text-sm text-ink-soft">Amounts stay private. Only % is public.</p>
               <dl className="mt-5 space-y-3 border-t border-line pt-5 text-sm">
                 <div className="flex gap-2.5">
                   <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald" aria-hidden />
@@ -196,18 +189,9 @@ export function CampaignClient({ campaign }: { campaign: Campaign }) {
               </div>
             </section>
           </Reveal>
-
-          <Reveal delay={0.08}>
-            <DonatePanel
-              campaign={campaign}
-              onDonated={(p, d) => {
-                setPercent(p);
-                setDonors(d);
-              }}
-            />
-          </Reveal>
         </div>
       </div>
+      <a href="#donate" className="fixed inset-x-4 bottom-4 z-40 rounded-full bg-emerald py-4 text-center text-lg font-semibold text-cream shadow-2xl lg:hidden">Donate privately</a>
     </div>
   );
 }
