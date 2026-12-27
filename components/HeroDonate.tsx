@@ -6,7 +6,7 @@ import { ArrowRight, EyeOff, Lock, ShieldCheck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DEMO_CAMPAIGNS } from "@/lib/data";
 import { ngnEstimate } from "@/lib/format";
-import { DemoBadge, ProgressRing } from "./ui";
+import { DemoBadge, ProgressBar } from "./ui";
 
 const CIPHER = "a91f·c204·7be3·d58a·09e6·f1c7";
 
@@ -46,7 +46,7 @@ function useScramble(active: boolean, reduce: boolean | null) {
 export function HeroDonate() {
   const campaign = DEMO_CAMPAIGNS[0];
   const reduce = useReducedMotion();
-  const [amount, setAmount] = useState(25);
+  const [amount, setAmount] = useState(115);
   const [hidden, setHidden] = useState(false);
   const cipher = useScramble(hidden, reduce);
 
@@ -73,8 +73,12 @@ export function HeroDonate() {
             {campaign.donorCount} private donors · goal {campaign.goalLabel}
           </p>
         </div>
-        <ProgressRing percent={percent} size={104} stroke={10} />
       </div>
+      <div className="mt-5 flex items-baseline justify-between">
+        <span className="font-display text-4xl font-semibold text-emerald-deep">{Math.round(percent)}% <span className="text-base font-normal text-ink-soft">of goal</span></span>
+        <span className="text-xs font-semibold text-ink-soft">Amounts stay private</span>
+      </div>
+      <div className="mt-2"><ProgressBar percent={percent} /></div>
 
       <div className="mt-6 rounded-3xl bg-paper p-5 ring-1 ring-line">
         <label htmlFor="hero-amount" className="text-sm font-semibold text-ink-soft">
@@ -141,13 +145,9 @@ export function HeroDonate() {
           <span>250 USDT</span>
         </div>
 
-        <button
-          onClick={() => setHidden((v) => !v)}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-emerald px-6 py-3.5 font-semibold text-cream shadow-lg shadow-emerald/30 transition hover:bg-emerald-deep"
-          aria-pressed={hidden}
-        >
-          <ShieldCheck className="h-5 w-5" aria-hidden />
-          {hidden ? "Show my amount again (only to me)" : "Hide my amount"}
+        <button onClick={() => setHidden((v) => !v)} aria-pressed={hidden} className="mt-5 flex w-full items-center justify-between rounded-full bg-sand px-5 py-3 font-semibold ring-1 ring-line transition hover:bg-mint">
+          <span className="inline-flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-emerald" aria-hidden /> Hide my amount</span>
+          <span aria-hidden className={`relative h-7 w-12 rounded-full transition ${hidden ? "bg-emerald" : "bg-line"}`}><span className={`absolute top-1 h-5 w-5 rounded-full bg-cream shadow transition-all ${hidden ? "left-6" : "left-1"}`} /></span>
         </button>
         <p className="mt-3 text-center text-xs leading-relaxed text-ink-soft">
           {hidden
@@ -158,7 +158,7 @@ export function HeroDonate() {
 
       <Link
         href={`/campaign/${campaign.id}`}
-        className="mt-5 inline-flex items-center gap-2 font-semibold text-emerald-deep transition hover:gap-3"
+        className="mt-5 flex items-center justify-center gap-2 rounded-full bg-emerald-deep px-6 py-3.5 font-semibold text-cream transition hover:bg-emerald"
       >
         Open this demo campaign <ArrowRight className="h-4 w-4" aria-hidden />
       </Link>

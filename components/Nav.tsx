@@ -11,8 +11,9 @@ import { IS_FLAP_LIVE } from "@/lib/flap";
 
 const LINKS = [
   { href: "/campaigns", label: "Campaigns" },
-  { href: "/demo", label: "Judge demo" },
-  { href: "/privacy", label: "How privacy works" },
+  { href: "/privacy", label: "How it works" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/demo", label: "Demo" },
   { href: "/dashboard", label: "Dashboard" },
 ];
 
@@ -52,13 +53,13 @@ export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-3 z-40 px-3 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full bg-cream/95 px-4 shadow-[0_18px_45px_-20px_rgb(22_33_28/0.35)] ring-1 ring-line backdrop-blur-md sm:px-5">
         <Link href="/" className="flex items-center gap-2.5" aria-label="CoverMe home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-deep text-cream shadow-md shadow-emerald/30">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink text-cream">
             <HeartHandshake className="h-5 w-5" aria-hidden />
           </span>
-          <span className="font-display text-2xl font-semibold tracking-tight">
+          <span className="font-display text-xl font-semibold tracking-tight">
             Cover<span className="text-emerald">Me</span>
           </span>
           {!IS_FLAP_LIVE && (
@@ -71,7 +72,7 @@ export function Nav() {
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {LINKS.map((l) => (
             <Link
-              key={l.href}
+              key={l.label}
               href={l.href}
               className={`rounded-full px-4 py-2 text-sm font-medium transition hover:bg-sand ${
                 pathname === l.href ? "bg-sand text-ink" : "text-ink-soft"
@@ -85,7 +86,7 @@ export function Nav() {
         <div className="flex items-center gap-2">
           <Link
             href="/create"
-            className="hidden rounded-full bg-emerald px-4 py-2 text-sm font-semibold text-cream shadow-md shadow-emerald/25 transition hover:bg-emerald-deep sm:inline-block"
+            className="hidden rounded-full bg-ink px-4 py-2 text-sm font-semibold text-cream transition hover:bg-emerald-deep sm:inline-block"
           >
             Start a campaign
           </Link>
@@ -101,10 +102,10 @@ export function Nav() {
         </div>
       </div>
       {open && (
-        <nav className="border-t border-line/70 bg-paper px-4 pb-4 pt-2 lg:hidden" aria-label="Mobile">
+        <nav className="mx-auto mt-2 max-w-5xl rounded-[1.75rem] bg-cream px-4 pb-4 pt-2 shadow-xl ring-1 ring-line lg:hidden" aria-label="Mobile">
           {[...LINKS, { href: "/create", label: "Start a campaign" }].map((l) => (
             <Link
-              key={l.href}
+              key={l.label}
               href={l.href}
               onClick={() => setOpen(false)}
               className="block rounded-xl px-4 py-3 font-medium text-ink hover:bg-sand"

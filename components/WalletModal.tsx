@@ -53,8 +53,7 @@ export function WalletModal() {
           <div>
             <h2 className="font-display text-2xl font-semibold">Connect wallet</h2>
             <p className="mt-1 text-sm leading-relaxed text-ink-soft">
-              Pick your wallet. On mobile it opens the app, loads CoverMe inside
-              it, asks you to approve, and switches to BSC testnet (chain 97).
+              BSC testnet · chain 97. Tap a wallet — it opens to sign, then brings you back here.
             </p>
           </div>
           <button onClick={() => setOpen(false)} aria-label="Close wallet options" className="rounded-full p-2 hover:bg-sand">
@@ -77,7 +76,7 @@ export function WalletModal() {
           {OPTIONS.map((o) => (
             <button key={o.kind} onClick={() => void pick(o.kind)} disabled={connecting}
               className="flex w-full items-center gap-3 rounded-2xl bg-paper px-4 py-3.5 text-left ring-1 ring-line transition hover:bg-sand disabled:opacity-60">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink font-display text-sm font-bold text-cream">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display text-sm font-bold text-cream ${o.kind==="metamask"?"bg-orange-600":o.kind==="trust"?"bg-blue-600":o.kind==="okx"?"bg-black":"bg-emerald-deep"}`}>
                 {o.name.charAt(0)}
               </span>
               <span className="flex-1">
