@@ -42,15 +42,15 @@ export default function DemoPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
       {/* One line + live links */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="text-center">
         <div>
-          <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-emerald-deep">
+          <p className="eyebrow">
             <FlaskConical className="h-4 w-4" aria-hidden /> Judge demo · wallet optional
           </p>
-          <h1 className="mt-1 font-display text-3xl font-semibold sm:text-4xl">Private giving. Public proof.</h1>
+          <h1 className="mt-4 font-display text-5xl font-semibold sm:text-6xl">Private giving. Public proof.</h1>
           <p className="mt-1 text-ink-soft">Create → donate anonymously → dashboard. About 60 seconds.</p>
         </div>
-        <nav className="flex gap-2 text-sm font-semibold" aria-label="Live links">
+        <nav className="mt-5 flex justify-center gap-2 text-sm font-semibold" aria-label="Live links">
           <Link className="rounded-full bg-paper px-4 py-2 ring-1 ring-line hover:bg-sand" href="/campaigns">Live app</Link>
           <a className="rounded-full bg-paper px-4 py-2 ring-1 ring-line hover:bg-sand" href="https://github.com/austine900/coverme" target="_blank" rel="noreferrer">Code</a>
           <a className="rounded-full bg-paper px-4 py-2 ring-1 ring-line hover:bg-sand" href={`https://testnet.bscscan.com/address/${FLAP_LAUNCHER}`} target="_blank" rel="noreferrer">Launcher</a>
