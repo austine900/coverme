@@ -24,17 +24,17 @@ const PAIN = [
   {
     icon: EyeOff,
     title: "Public money invites pressure",
-    body: "When the whole street can see the total, demands scale to the visible money. A patient raising for surgery shouldn't have to broadcast their finances to get help.",
+    body: "Visible totals invite pressure and demands.",
   },
   {
     icon: Users,
     title: "Visible amounts shame small givers",
-    body: "₦2,000 next to ₦500,000 on a public list feels like nothing — so people give nothing. And the relative abroad who gives big gets family-wide requests.",
+    body: "Small gifts look small in public — so people skip giving.",
   },
   {
     icon: Landmark,
     title: "The organizer holds the lump sum",
-    body: "Today money sits with one person. CoverMe holds it in the Launcher until deadline payout to the beneficiary — milestones show the spending plan, they do not gate payout.",
+    body: "CoverMe holds funds until deadline payout to the beneficiary.",
   },
 ];
 
@@ -42,17 +42,17 @@ const STEPS = [
   {
     icon: BadgeCheck,
     title: "1 · A live campaign",
-    body: "Create and go live immediately — no approval, no verifier, no documents to submit. Milestones publish the spending plan.",
+    body: "Go live immediately. No approval, no verifier.",
   },
   {
     icon: Lock,
     title: "2 · Private giving",
-    body: "Each campaign is a Flap Pool Launch Launcher. Donors participate anonymously — no amount in the UI or events, only a commitment receipt. Progress shows as a percentage.",
+    body: "Give anonymously. Only the % is public.",
   },
   {
     icon: Building2,
     title: "3 · Public proof",
-    body: "At target, launch: 45% beneficiary payout, 55% pool seed. Deadline below target: launch if floor met, else direct payout of all raised. Beneficiary keeps it — no refunds.",
+    body: "Beneficiary is paid whatever was raised. No refunds.",
   },
 ];
 
@@ -96,7 +96,7 @@ export default function LandingPage() {
         <div className="relative mx-auto max-w-4xl px-4 pb-14 pt-16 text-center sm:px-6 lg:pt-20">
           <Reveal><p className="eyebrow"><Sparkles className="h-3.5 w-3.5" aria-hidden /> Private crowdfunding on BNB Chain</p></Reveal>
           <Reveal delay={0.06}><h1 className="mt-6 font-display text-[3.2rem] font-semibold leading-[1.02] tracking-tight sm:text-7xl">Private giving.<span className="block">Public proof.</span></h1></Reveal>
-          <Reveal delay={0.12}><p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">Start a campaign that goes live immediately. Donors give privately, progress stays verifiable, and the beneficiary receives whatever was raised at the deadline.</p></Reveal>
+          <Reveal delay={0.12}><p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">Give privately. Progress stays public. Beneficiary gets whatever was raised.</p></Reveal>
           <Reveal delay={0.18}><div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/create" className="inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3.5 font-semibold text-cream shadow-xl shadow-emerald/25 transition hover:bg-emerald-deep">Start a campaign <ArrowRight className="h-5 w-5" aria-hidden /></Link>
             <Link href="/demo" className="inline-flex items-center gap-2 rounded-full bg-cream px-7 py-3.5 font-semibold ring-1 ring-line transition hover:bg-sand"><PlayCircle className="h-5 w-5 text-emerald" aria-hidden /> 60-second demo</Link>
@@ -115,7 +115,7 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- Pain ---------- */}
-      <section className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8 lg:py-24">
+      <section className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 lg:px-8 lg:py-28">
         <Reveal>
           <p className="eyebrow">
             Why crowdfunding breaks here
@@ -123,12 +123,6 @@ export default function LandingPage() {
           <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">
             Help shouldn&apos;t cost you your privacy.
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
-            The big platforms don&apos;t pay out to Nigeria, publish every donor
-            and amount by default, and hand the lump sum to one organizer.
-            Putting that on a blockchain without privacy would make it worse —
-            permanent, and public forever.
-          </p>
         </Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {PAIN.map((p, i) => (
