@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Clock, FlaskConical, HandCoins, Pencil, Plus, ReceiptText, Share2, Trash2, Users, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DEMO_CAMPAIGNS } from "@/lib/data";
-import { deleteLocalCampaign, getLocalCampaignsByOrganizer, getReceiptsByAddress, updateLocalCampaign, type LocalCampaign, type Receipt } from "@/lib/store";
+import { deleteLocalCampaign, getLocalCampaignsByOrganizer, getReceiptsByAddress, updateLocalCampaign, campaignSharePath, type LocalCampaign, type Receipt } from "@/lib/store";
 import { useWallet } from "@/lib/wallet";
 import { FLAP_LAUNCHER, coverMeLauncherAbi } from "@/lib/flap";
 import { BSC_TESTNET } from "@/lib/abi";
@@ -27,7 +27,7 @@ export default function DashboardPage() {
   const [notice, setNotice] = useState<string | null>(null);
   function refreshMine() { if (address) setMine(getLocalCampaignsByOrganizer(address)); }
   async function shareCampaign(c: LocalCampaign) {
-    const url = `${window.location.origin}/campaign/${c.id}`;
+    const url = `${window.location.origin}${campaignSharePath(c)}`;
     try { if (navigator.share) { await navigator.share({ title: c.title, url }); return; } throw new Error("no share"); }
     catch { try { await navigator.clipboard.writeText(url); setNotice("Campaign link copied — share it anywhere."); } catch { setNotice(url); } }
   }
@@ -75,9 +75,9 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
       <Reveal>
-        <p className="text-sm font-bold uppercase tracking-widest text-emerald">Dashboard</p>
+        <p className="eyebrow">Your dashboard</p>
         <h1 className="mt-3 font-display text-5xl font-semibold leading-tight sm:text-6xl">
-          {address ? "Your dashboard." : "Connect to see your dashboard."}
+          {address ? "Your campaigns, your giving." : "Connect to see your dashboard."}
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
           {address
