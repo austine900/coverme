@@ -133,12 +133,12 @@ export default function DemoPage() {
       </section>
 
       {/* Below the fold */}
-      <section className="mt-14">
-        <h2 className="font-display text-3xl font-semibold">How the Flap launch works</h2>
+      <section className="mt-20">
+        <h2 className="font-display text-3xl font-semibold">How it works</h2>
         <div className="mt-4 grid gap-4 text-[15px] leading-relaxed sm:grid-cols-3">
-          <p className="rounded-3xl bg-cream p-5 ring-1 ring-line"><strong>1. Raise privately.</strong><br />Donations go to a Flap Pool Launch Launcher. Participation is anonymous in the UI and events; honest limit — BNB tx value is visible on the explorer.</p>
-          <p className="rounded-3xl bg-cream p-5 ring-1 ring-line"><strong>2. Launch or settle.</strong><br />At deadline, if the Flap creation floor is met the support token launches (45% beneficiary payout / 55% pool seed, donors claim support). Below floor, everything raised pays the beneficiary directly.</p>
-          <p className="rounded-3xl bg-cream p-5 ring-1 ring-line"><strong>3. Paid whatever raised.</strong><br />No approval gate, no donor refunds, milestones are a public spending plan — display only, never a payout gate.</p>
+          <p className="rounded-3xl bg-cream p-5 ring-1 ring-line"><strong>1. Raise privately.</strong><br />Anonymous in the UI. Tx value visible on explorer.</p>
+          <p className="rounded-3xl bg-cream p-5 ring-1 ring-line"><strong>2. Launch or settle.</strong><br />Floor met: token launches, 45% payout / 55% pool. Below: paid directly.</p>
+          <p className="rounded-3xl bg-cream p-5 ring-1 ring-line"><strong>3. Paid whatever raised.</strong><br />No approval. No refunds.</p>
         </div>
       </section>
 
