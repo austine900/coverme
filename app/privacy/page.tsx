@@ -74,18 +74,14 @@ const LIMITS = [
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <Reveal>
         <div className="text-center"><p className="eyebrow">Privacy</p>
         <h1 className="mx-auto mt-4 max-w-4xl font-display text-5xl font-semibold leading-tight sm:text-6xl">
           What people see.<span className="block">What they never see.</span>
         </h1>
         <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-ink-soft">
-          CoverMe campaigns are Flap Pool Launch Launchers: private fundraising
-          with anonymous participation on BNB Chain, beneficiary payout and a
-          support-token launch at target. Zama FHE is a supporting
-          amount-privacy layer. This page explains exactly
-          what is public, what is hidden, and where the honest limits are.
+Anonymous giving on BNB Chain via Flap. Here is what stays hidden — and the honest limits.
         </p>
       </div></Reveal>
 
