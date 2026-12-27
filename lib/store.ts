@@ -148,3 +148,26 @@ export function localCampaignToCampaign(c: LocalCampaign): Campaign {
     source:"local",
   };
 }
+
+/** Share links carry the campaign itself (base64url JSON in ?c=), so a link
+ *  opens on any device even though there is no backend listing yet. The
+ *  recipient's browser saves it, so it then appears in their campaign list. */
+export function encodeCampaignForShare(c: LocalCampaign): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(c));
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export function campaignSharePath(c: LocalCampaign): string {
+  return `/campaign/${c.id}?c=${encodeCampaignForShare(c)}`;
+}
+export function decodeSharedCampaign(encoded: string, expectedId: string): LocalCampaign | null {
+  try {
+    const b64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+    const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+    const c = JSON.parse(new TextDecoder().decode(bytes)) as LocalCampaign;
+    if (!c || c.id !== expectedId || typeof c.title !== "string" || !Array.isArray(c.milestones)) return null;
+    return c;
+  } catch { return null; }
+}
