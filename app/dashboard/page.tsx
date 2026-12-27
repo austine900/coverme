@@ -73,7 +73,7 @@ export default function DashboardPage() {
   const short = address ? `${address.slice(0, 6)}…${address.slice(-4)}` : null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
       <Reveal>
         <p className="eyebrow">Your dashboard</p>
         <h1 className="mt-3 font-display text-5xl font-semibold leading-tight sm:text-6xl">
@@ -81,8 +81,8 @@ export default function DashboardPage() {
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
           {address
-            ? <>Connected as <strong className="text-ink">{short}</strong>{wallet.onBscTestnet ? " on BSC testnet" : " — switch to BSC testnet (97)"}. Campaigns and contributions below are yours, read by wallet address. Demo campaigns are separate, at the bottom.</>
-            : "Your campaigns and contributions are tied to your wallet address. Connect a wallet — demo data is labelled separately below and is never shown as yours."}
+            ? <>Connected as <strong className="text-ink">{short}</strong>{wallet.onBscTestnet ? " · BSC testnet" : " — switch to BSC testnet (97)"}</>
+            : "Connect a wallet to see yours. Demos are separate below."}
         </p>
         {!address && (
           <button onClick={wallet.openWalletModal} className="mt-6 inline-flex items-center gap-2 rounded-full bg-emerald px-7 py-3.5 text-lg font-semibold text-cream shadow-lg shadow-emerald/25 transition hover:bg-emerald-deep">
