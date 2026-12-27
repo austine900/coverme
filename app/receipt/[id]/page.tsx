@@ -87,7 +87,7 @@ export default function ReceiptPage() {
     <div className="mx-auto max-w-2xl px-4 py-14 sm:px-6 lg:py-20">
       <Reveal>
         <div className="overflow-hidden rounded-[2rem] bg-cream shadow-[0_30px_70px_-30px_rgb(11_93_72/0.5)] ring-1 ring-line">
-          <div className="bg-emerald-deep px-7 py-8 text-cream sm:px-10">
+          <div className="bg-sand px-7 py-8 text-ink sm:px-10">
             <p className="flex flex-wrap items-center gap-2 text-sm font-bold uppercase tracking-widest text-amber-warm">
               <ReceiptText className="h-4 w-4" aria-hidden /> Private receipt
               {receipt.mode === "demo" && (
